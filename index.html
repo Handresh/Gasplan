@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08111b" />
+  <title>GasPlan 3D · Demo de ingeniería</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">⬡</div><div><div class="brand-name">GasPlan <span style="color:var(--cyan)">3D</span></div><div class="brand-sub">INGENIERÍA DIGITAL</div></div></div>
+    <div class="nav-label">ESPACIO DE TRABAJO</div>
+    <button class="navbtn active" data-page="modelo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 5-9 5-9-5 9-5ZM3 7v10l9 5 9-5V7M12 12v10"/></svg> Modelo 3D</button>
+    <button class="navbtn" data-page="calculo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg> Cálculo de presión</button>
+    <button class="navbtn" data-page="ventilacion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h13a4 4 0 1 0-4-4M2 17h16a3 3 0 1 1-3 3M3 7h5"/></svg> Ventilaciones</button>
+    <div class="side-bottom"><strong>Modo demostración</strong><p>Editor 3D interactivo y simulaciones orientativas. No sustituye una memoria de cálculo certificada.</p><div class="version">GASPLAN · PROTOTIPO 0.3.8 · OFFLINE</div></div>
+  </aside>
+  <main class="main">
+    <header class="top"><div><p class="eyebrow">PROYECTO / INSTALACIÓN INTERIOR</p><h1>Red de gas <span>· Vista general</span></h1></div><div class="top-actions"><span class="badge">● DEMO FUNCIONAL · CAD</span><button class="btn btn-small" id="exportBtn">↓ Guardar proyecto</button><button class="btn btn-small" id="importBtn">↑ Abrir</button><button class="btn btn-small" id="restartBtn" title="Restablecer proyecto inicial">↺ Ejemplo</button><input type="file" id="fileInput" accept=".json,application/json" hidden></div></header>
+    <section class="stats" id="stats">
+      <div class="stat"><div class="statlabel">Tramos de red <span class="symbol">⌁</span></div><div class="statvalue" id="metricSegments">—</div><div class="statfoot" id="metricLength">—</div></div>
+      <div class="stat"><div class="statlabel">Caudal total <span class="symbol">⇢</span></div><div class="statvalue" id="metricFlow">—</div><div class="statfoot">Derivado de potencias declaradas · sin simultaneidad</div></div>
+      <div class="stat"><div class="statlabel">Mayor caída <span class="symbol">↘</span></div><div class="statvalue" id="metricDrop">—</div><div class="statfoot">Hasta el artefacto más desfavorable</div></div>
+      <div class="stat"><div class="statlabel">Evaluación <span class="symbol">◈</span></div><div class="statvalue" id="metricResult">—</div><div class="statfoot" id="metricResultFoot">—</div></div>
+    </section>
+    <div id="page-modelo">
+      <div class="workspace">
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">Modelo tridimensional de la red</div><div class="hint" style="margin-top:5px">Arrastra para girar · Toca una tubería para editar · Rueda o pellizca para zoom</div></div><button class="btn btn-small" id="resetCamera">↺ Vista</button></div>
+          <div class="viewer"><canvas id="scene" aria-label="Modelo tridimensional interactivo de tuberías"></canvas><div class="viewport-chip">VISTA AXONOMÉTRICA · 3D</div><div class="viewer-tools"><button class="view-btn" id="zoomIn" aria-label="Acercar">+</button><button class="view-btn" id="zoomOut" aria-label="Alejar">−</button></div></div>
+          <div class="viewer-footer"><div class="legend"><span><i class="dot green"></i>Baja pérdida</span><span><i class="dot amber"></i>Moderada</span><span><i class="dot red"></i>Elevada</span><span><i class="dot cyan"></i>Seleccionado</span><span style="color:#e6c085">◈ Válvulas</span><span>▣ Artefactos</span></div><span class="hint">Colores orientativos, no normativos</span></div>
+          <div class="plan-export" style="display:block"><div><strong>Plano isométrico de la red · Formato A2</strong><p>Maquetación basada en tu lámina A2: planta esquemática superior izquierda, simbología, isométrico central, detalle de ventilación, cuadro de tramos, potencia instalada, identificación y croquis de ubicación. Solo se representan los datos disponibles en GasPlan. Simbología referencial, no validada para tramitación SEC.</p></div>
+           <details class="sheet-settings" style="margin:12px 0"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#a4e6ed;padding:8px 0">✎ Editar datos del cajetín del plano</summary><div class="field-grid" style="margin-top:10px">
+             <div class="field wide"><label for="sheetTitle">Título / nombre del proyecto</label><input id="sheetTitle" maxlength="80" placeholder="Instalación interior de gas"></div>
+             <div class="field wide"><label for="sheetAddress">Ubicación de la obra</label><input id="sheetAddress" maxlength="95" placeholder="Dirección / comuna"></div>
+             <div class="field"><label for="sheetOwner">Propietario</label><input id="sheetOwner" maxlength="75" placeholder="Sin informar"></div>
+             <div class="field"><label for="sheetInstaller">Instalador</label><input id="sheetInstaller" maxlength="75" placeholder="Sin informar"></div>
+             <div class="field"><label for="sheetLicense">Licencia / registro instalador</label><input id="sheetLicense" maxlength="45" placeholder="Sin informar"></div>
+             <div class="field"><label for="sheetCode">Código de plano</label><input id="sheetCode" maxlength="40" placeholder="GP-ISO-001"></div>
+           </div></details>
+           <div class="plan-buttons"><button class="btn btn-primary" id="exportPdfBtn">↓ Descargar plano PDF (A2)</button><button class="btn btn-primary" id="exportEditableTextDxfBtn">↓ DXF · texto editable (AutoCAD)</button><button class="btn" id="exportDxfBtn">↓ DXF compatible R12</button><button class="btn" id="exportSvgBtn">↓ Descargar SVG (A2)</button><button class="btn" id="exportDwgBtn">ⓘ Cómo convertir DXF a DWG</button></div><p style="margin-top:9px;font-size:11px;color:#9fb5c4"><strong>CAD:</strong> «DXF · texto editable» exporta los rótulos como entidades MTEXT nativas de AutoCAD (fuente Arial, sin contornos de letras ni referencias de bloque). «DXF compatible R12» conserva textos individuales TEXT para versiones antiguas. Ambos mantienen capas y geometría editable en espacio Modelo. Si no ves la lámina, usa ZOOM → E. El DWG se obtiene con Guardar como desde AutoCAD.</p></div>
+          <p class="note">Cada tramo une dos nodos identificados por letras. Las derivaciones comparten exactamente un nodo (tee automática). Cada etiqueta muestra el identificador y diámetro nominal del tramo. Se bloquean cruces, coincidencias y separaciones inferiores a los diámetros equivalentes ilustrativos; el modelo no sustituye la revisión de interferencias en obra.</p>
+        </div>
+        <div class="stack">
+          <div class="panel"><div class="panel-head"><span class="panel-title">Propiedades del tramo</span><span class="hint" id="selectionTitle">Selecciona un tramo</span></div><div class="muted-section" id="editor"></div></div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">Tramos del proyecto</span><button class="btn btn-small btn-primary" id="addBtn">+ Nuevo tramo</button></div><div id="connectionHint" class="connection-hint"></div><div class="segment-list" id="segmentList"></div></div>
+        </div>
+        <div class="panel full-width"><div class="panel-head"><span class="panel-title">Parámetros de simulación</span><span class="hint">Personalizables · no constituyen criterios normativos</span></div><div class="config-bar">
+          <div class="field"><label for="gasType">Tipo de gas</label><select id="gasType"><option value="GLP">Gas licuado (GLP)</option><option value="GN">Gas natural (GN)</option></select></div>
+          <div class="field"><label for="supplyPressure">Presión de entrada (kPa)</label><input id="supplyPressure" type="number" min="0.1" max="500" step="0.1"></div>
+          <div class="field"><label for="limitDrop">Límite de caída de referencia (Pa)</label><input id="limitDrop" type="number" min="1" max="20000" step="10"></div>
+        </div><div class="warnbox"><strong>Atención:</strong> modelo hidráulico simplificado con Darcy–Weisbach, densidades constantes y coeficientes K supuestos para fittings. Los tamaños en pulgadas son <strong>nominales</strong>; para esta demo se convierten a un diámetro interior <strong>ficticio equivalente</strong> de 25,4 mm por pulgada. El diámetro interior real depende del material y de la serie de tubería y debe obtenerse de su ficha técnica. No verifica DS 66, dimensionamiento reglamentario, presión de operación, simultaneidad ni seguridad de una instalación real.</div></div>
+      </div>
+    </div>
+    <div id="page-calculo" class="hide">
+      <p class="intro">Detalle de caudales, pérdidas distribuidas y localizadas, y presión estimada en cada punto. Valores <strong>solo demostrativos</strong>; no son cálculos de proyecto aprobables.</p>
+      <div class="analysis-layout">
+        <div class="panel"><div class="panel-head"><span class="panel-title">Resultados por tramo</span><span class="hint">Modelo orientativo</span></div><div class="tablewrap"><table class="data-table"><thead><tr><th>Tramo</th><th>Caudal</th><th>Velocidad</th><th>Pérdida</th><th>Salida</th></tr></thead><tbody id="resultsTable"></tbody></table></div></div>
+        <div class="panel"><div class="panel-head"><span class="panel-title">Optimización de diámetros</span></div><div class="callout" id="optimizerIntro">Se prueban tamaños nominales en pulgadas para reducir la pérdida de presión sin modificar el trazado; equivalencias interiores supuestas solo para la demo.</div><div id="optimizationResults"></div><div class="muted-section"><button class="btn btn-primary" id="applyOptimizer" style="width:100%">Aplicar propuesta en la demo</button><p class="inline-note">Los tamaños son nominales; deben verificarse diámetro interior y disponibilidad de la tubería real antes de cualquier diseño.</p></div></div>
+      </div>
+      <div class="panel" style="margin-top:16px"><div class="panel-head"><span class="panel-title">Presión estimada en artefactos</span><span class="hint">Comparada con el umbral demostrativo</span></div><div class="tablewrap"><table class="data-table"><thead><tr><th>Artefacto</th><th>Potencia / caudal</th><th>Caída acumulada</th><th>Presión disponible</th><th>Resultado</th></tr></thead><tbody id="deviceTable"></tbody></table></div></div>
+    </div>
+    <div id="page-ventilacion" class="hide">
+      <p class="intro">Comparador de área libre de ventilación para estudiar un recinto. En esta demo, las áreas mínimas de referencia son <strong>ingresadas por el usuario</strong>; no se calculan a partir de una norma.</p>
+      <div class="vent-layout"><div class="panel"><div class="panel-head"><span class="panel-title">Datos del recinto</span></div><div class="muted-section"><div class="field-grid">
+          <div class="field wide"><label for="roomName">Identificación</label><input id="roomName" type="text" maxlength="60"></div>
+          <div class="field"><label for="roomLength">Largo (m)</label><input id="roomLength" type="number" min="0.1" step="0.1"></div>
+          <div class="field"><label for="roomWidth">Ancho (m)</label><input id="roomWidth" type="number" min="0.1" step="0.1"></div>
+          <div class="field"><label for="roomHeight">Altura (m)</label><input id="roomHeight" type="number" min="0.1" step="0.1"></div>
+          <div class="field"><label for="roomPower">Potencia instalada (kW)</label><input id="roomPower" type="number" min="0" step="0.1"></div>
+          <div class="field"><label for="ventHigh">Área libre superior disponible (cm²)</label><input id="ventHigh" type="number" min="0" step="5"></div>
+          <div class="field"><label for="ventLow">Área libre inferior disponible (cm²)</label><input id="ventLow" type="number" min="0" step="5"></div>
+          <div class="field"><label for="refHigh">Referencia superior definida (cm²)</label><input id="refHigh" type="number" min="0" step="5"></div>
+          <div class="field"><label for="refLow">Referencia inferior definida (cm²)</label><input id="refLow" type="number" min="0" step="5"></div>
+        </div></div></div>
+        <div class="panel"><div class="panel-head"><span class="panel-title">Comparación de aberturas</span><span class="hint">Referencias manuales</span></div><div class="vent-result" id="ventMetrics"></div><div class="vent-bars" id="ventBars"></div><div class="warnbox">Este módulo <strong>no determina exigencias legales de ventilación</strong>. No evalúa tipo de artefacto, evacuación de gases, ubicación ni condiciones exigidas por la normativa chilena.</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+<nav class="mobile-nav" aria-label="Secciones">
+  <button class="navbtn active" data-page="modelo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 5-9 5-9-5 9-5ZM3 7v10l9 5 9-5V7M12 12v10"/></svg>Modelo 3D</button>
+  <button class="navbtn" data-page="calculo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8m-8 5h2m4 0h2m-8 4h2m4 0h2"/></svg>Cálculos</button>
+  <button class="navbtn" data-page="ventilacion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h13a4 4 0 1 0-4-4M2 17h16a3 3 0 1 1-3 3M3 7h5"/></svg>Ventilación</button>
+</nav>
+<div id="toast" class="toast" role="status"></div>
+<script src="./src/app.js"></script>
+</body>
+</html>

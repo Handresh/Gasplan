@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Documento de referencia con información del plano original
+/reference/*.pdf

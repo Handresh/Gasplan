@@ -1,22 +1,36 @@
-# Arquitectura de GasPlan 3D v0.3.8
+# Arquitectura de GasPlan 3D
 
-## Código fuente
-El proyecto conserva la lógica de la demo original en `src/app.js` dentro de una función autoejecutable, sin dependencias de red. Para facilitar las mejoras se separó CSS/HTML/JS **sin refactorizar el motor**. No se promete una arquitectura de producción.
+## Estado actual
+
+El prototipo funciona sin dependencias externas y conserva el HTML congelado de `standalone/`. La interfaz y varias áreas grandes (cálculo, canvas, plano y CAD) aún viven juntas en `src/app.js`; por eso la estructura actual sirve para mejoras pequeñas, pero no es una arquitectura objetivo adecuada para crecer durante mucho tiempo.
+
+Las reglas que ya se extrajeron tienen límites claros y ejecutables desde Node:
+
+| Archivo | Responsabilidad |
+|---|---|
+| `src/model/network.cjs` | Modelo geométrico, topología, detección de cruces y reglas de conexión. No accede al DOM. |
+| `src/model/project.cjs` | Catálogo, valores iniciales, normalización, migración, validación e importación/exportación del formato JSON. |
+| `src/model/draft.cjs` | Guardado y recuperación local; acepta el almacenamiento como parámetro para poder probarlo sin navegador. |
+| `src/app.js` | Interfaz, eventos, canvas, cálculo, documentos y CAD. En esta etapa aún es el principal punto de acoplamiento. |
+| `scripts/` | Servidor local y empaquetador de un solo HTML para distribución offline. |
+
+Los módulos de modelo publican una API pequeña bajo `GasPlan3D` al ejecutarse en navegador y exportan la misma API en Node. El empaquetador los incluye en orden explícito; no los sustituye ni los modifica en `standalone/`.
 
 ## Organización funcional dentro de `src/app.js`
 
 | Área | Funciones / constantes que buscar | Uso |
 |---|---|---|
-| Catálogo | `diaOptions`, `applianceTypes`, `inferApplianceType` | Diámetros nominales y tipos de equipos. |
-| Modelo de red | `topology`, `validateNetwork`, `collision`, `clearance`, `suggestedNode`, `convertLegacy` | Estructura por nodos, conexiones y validaciones geométricas. |
-| Motor hidráulico | `simulate`, `localDemand`, `flow`, `findOptimization`, `applyOptimization` | Pérdida de presión y optimización **simplificadas**. |
+| Catálogo | `src/model/project.cjs`: `diaOptions`, `applianceTypes`, `inferApplianceType` | Diámetros nominales y tipos de equipos. |
+| Modelo de red | `src/model/network.cjs`: `topology`, `validateNetwork`, `collision`, `clearance`, `suggestedNode` | Estructura por nodos, conexiones y validaciones geométricas. |
+| Motor hidráulico | `simulate`, `localDemand`, `flow` (interna), `findOptimization`, `applyOptimization` | Pérdida de presión y optimización **simplificadas**. |
 | Formulario | `renderEditor`, `addSegment`, `updateSegmentList` | Edición de propiedades de tubería y artefacto. |
 | Visor 3D | `project`, `drawScene`, `drawValve`, `drawAppliance`, `drawSegmentTag`, `hitSegment` | Proyección de geometría 3D sobre canvas 2D, interacción con puntero. |
 | Plano A2 | `exportIsoSvg`, `exportAppendixSvg`, `isoAnnotations`, `isoSymbolValve` | Dibujo técnico y tablas. |
 | PDF / SVG | `downloadIsoPdf`, `downloadIsoSvg` | Exportación de lámina. |
 | CAD compatible | `svgA2ToDxf`, `downloadIsoDxf` | DXF R12 con entidades TEXT. |
 | CAD texto editable | `svgA2ToEditableTextDxf`, `downloadTextDxf` | DXF AC1015/AutoCAD 2000 con entidades MTEXT. |
-| Archivo de proyecto | eventos `exportBtn`, `importBtn`, `fileInput` | JSON local. |
+| Archivo de proyecto | `src/model/project.cjs`, eventos `exportBtn`, `importBtn`, `fileInput` | JSON local, validado y migrado antes de reemplazar el proyecto abierto. |
+| Recuperación | `src/model/draft.cjs`, `persistDraft` | Copia local automática en el navegador, recuperada al iniciar. |
 | Ventilación | `initVentFields`, `updateVent` | Comparación con referencias ingresadas. |
 
 ## Modelo de datos (JSON)
@@ -38,11 +52,13 @@ El proyecto conserva la lógica de la demo original en `src/app.js` dentro de un
 
 ## Orden sugerido de refactorización
 
-1. Agregar tests funcionales de los flujos de crear tramo, modificar diámetro, guardar/abrir JSON y exportar DXF.
-2. Extraer topología y geometría a módulos con pruebas unitarias.
-3. Separar datos de catálogo y sistema de unidades (diámetro nominal vs **diámetro interior según material/serie**).
-4. Separar el calculador hidráulico e incorporar casos de verificación documentados.
-5. Aislar el generador A2 como módulo y agregar pruebas visuales de exportación.
-6. Diseñar una estrategia Android (PWA / envoltorio nativo) cuando la web sea estable.
+1. Mantener el modelo de datos y la migración fuera de la interfaz. Agregar migraciones con ejemplos JSON versionados antes de modificar el esquema.
+2. Extraer el cálculo a `src/engineering/` con unidades nombradas, supuestos visibles y casos de ensayo aprobados por un especialista; hasta entonces, conservar su etiqueta demostrativa.
+3. Separar el canvas interactivo de la generación de láminas; la interfaz y el generador A2 deben consumir el mismo modelo validado.
+4. Aislar los exportadores PDF/SVG/DXF y probar sus contratos y archivos resultantes sin acoplarlos a eventos del DOM.
+5. Añadir pruebas de interacción de navegador para crear/editar/eliminar ramales y comprobar la recuperación tras recarga.
+6. Decidir PWA o envoltorio Android después de estabilizar la web.
+
+Conviene mantener JavaScript sin framework por ahora: la aplicación es pequeña, local y no tiene dependencias. Si crece, usar módulos ES nativos para la fuente y un empaquetador explícito para el HTML offline; no sumar una plataforma de interfaz solo para ordenar los archivos.
 
 Referencia de maquetación: `reference/A2-IIG-015-001-Formato A2.pdf`.

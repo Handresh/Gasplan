@@ -27,7 +27,10 @@ La compilación crea `dist/GasPlan_3D.html` que puedes abrir sin servidor. Todos
 
 - `index.html`: interfaz web con enlaces a CSS y JS separados.
 - `src/styles.css`: estilos responsivos.
-- `src/app.js`: lógica de red, cálculos demostrativos, visor 3D tipo canvas, exportaciones y lectura/escritura JSON.
+- `src/app.js`: interfaz, cálculos demostrativos, visor 3D tipo canvas y coordinación de exportaciones.
+- `src/model/network.cjs`: topología, geometría y validación de la red.
+- `src/model/project.cjs`: formato JSON, migración y validación antes de importar.
+- `src/model/draft.cjs`: recuperación automática local en el navegador.
 - `standalone/GasPlan_3D_v0.3.8_original.html`: archivo autocontenido de la demo, sin modificaciones de lógica.
 - `scripts/`: servidor de desarrollo y empaquetador HTML sin dependencias.
 - `tests/`: verificaciones automatizadas básicas mediante Node.js.

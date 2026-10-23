@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const projectRoot = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const port = Number(process.env.PORT || 5173);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.pdf': 'application/pdf', '.dxf': 'application/dxf', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.cjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.pdf': 'application/pdf', '.dxf': 'application/dxf', '.svg': 'image/svg+xml' };
 
 createServer(async (req, res) => {
   try {

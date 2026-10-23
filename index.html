@@ -18,7 +18,7 @@
     <div class="side-bottom"><strong>Modo demostración</strong><p>Editor 3D interactivo y simulaciones orientativas. No sustituye una memoria de cálculo certificada.</p><div class="version">GASPLAN · PROTOTIPO 0.3.8 · OFFLINE</div></div>
   </aside>
   <main class="main">
-    <header class="top"><div><p class="eyebrow">PROYECTO / INSTALACIÓN INTERIOR</p><h1>Red de gas <span>· Vista general</span></h1></div><div class="top-actions"><span class="badge">● DEMO FUNCIONAL · CAD</span><button class="btn btn-small" id="exportBtn">↓ Guardar proyecto</button><button class="btn btn-small" id="importBtn">↑ Abrir</button><button class="btn btn-small" id="restartBtn" title="Restablecer proyecto inicial">↺ Ejemplo</button><input type="file" id="fileInput" accept=".json,application/json" hidden></div></header>
+    <header class="top"><div><p class="eyebrow">PROYECTO / INSTALACIÓN INTERIOR</p><h1>Red de gas <span>· Vista general</span></h1></div><div class="top-actions"><span class="badge">● DEMO FUNCIONAL · CAD</span><span class="hint" id="draftStatus" role="status">Guardado automático local</span><button class="btn btn-small" id="exportBtn">↓ Guardar proyecto</button><button class="btn btn-small" id="importBtn">↑ Abrir</button><button class="btn btn-small" id="restartBtn" title="Restablecer proyecto inicial">↺ Ejemplo</button><input type="file" id="fileInput" accept=".json,application/json" hidden></div></header>
     <section class="stats" id="stats">
       <div class="stat"><div class="statlabel">Tramos de red <span class="symbol">⌁</span></div><div class="statvalue" id="metricSegments">—</div><div class="statfoot" id="metricLength">—</div></div>
       <div class="stat"><div class="statlabel">Caudal total <span class="symbol">⇢</span></div><div class="statvalue" id="metricFlow">—</div><div class="statfoot">Derivado de potencias declaradas · sin simultaneidad</div></div>
@@ -86,6 +86,9 @@
   <button class="navbtn" data-page="ventilacion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h13a4 4 0 1 0-4-4M2 17h16a3 3 0 1 1-3 3M3 7h5"/></svg>Ventilación</button>
 </nav>
 <div id="toast" class="toast" role="status"></div>
+<script src="./src/model/network.cjs"></script>
+<script src="./src/model/project.cjs"></script>
+<script src="./src/model/draft.cjs"></script>
 <script src="./src/app.js"></script>
 </body>
 </html>

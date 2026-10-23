@@ -1,122 +1,18 @@
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
- const directions={'+X':[1,0,0],'-X':[-1,0,0],'+Z':[0,0,1],'-Z':[0,0,-1],'+Y':[0,1,0],'-Y':[0,-1,0]};
+ const {network,project:projectApi,draft}=window.GasPlan3D;
+ const {directions,nodeName,segmentId:segId,segmentForNode,countDepartures,teeCount,validateNetwork,suggestedNode}=network;
+ const {diaOptions,applianceTypes,applianceName,inferApplianceType,createDefaultProject,normalizeProject,exportProject}=projectApi;
+ const {loadDraft,saveDraft}=draft;
  const directionNames={'+X':'Horizontal · Derecha','-X':'Horizontal · Izquierda','+Z':'Horizontal · Fondo','-Z':'Horizontal · Frente','+Y':'Vertical · Sube','-Y':'Vertical · Baja'};
- // Tamaños nominales solicitados. Los mm son un equivalente ficticio para la DEMO, NO dimensiones comerciales interiores.
- const diaOptions=[['3/8',9.525],['1/2',12.7],['3/4',19.05],['1',25.4],['2',50.8],['3',76.2]];
  const diameters=diaOptions.map(x=>x[1]);
  const diaLabel=mm=>(diaOptions.find(x=>Math.abs(x[1]-Number(mm))<.001)?.[0]||'?')+'"';
- const normalizeDiameter=mm=>Math.abs(Number(mm)-15.875)<.001?9.525:(diameters.find(x=>x>=Number(mm)-.001)??diameters.at(-1));
- const applianceTypes=[['calefon','Calefón'],['cocina','Cocina'],['calefactor','Calefactor'],['secadora','Secadora'],['horno','Horno'],['caldera','Caldera'],['banomaria','Baño maría'],['anafre','Anafre'],['otro','Otro artefacto']];
- const applianceName=type=>applianceTypes.find(x=>x[0]===type)?.[1]||'Artefacto';
- const inferApplianceType=name=>{const n=String(name||'').toLowerCase();return n.includes('calef')&&!n.includes('factor')?'calefon':n.includes('cocina')?'cocina':n.includes('calefactor')?'calefactor':n.includes('secadora')?'secadora':n.includes('horno')?'horno':n.includes('caldera')?'caldera':(n.includes('baño maría')||n.includes('bano maria')||n.includes('baño maria')||n.includes('banomaria'))?'banomaria':n.includes('anafre')?'anafre':'otro'};
  const pci=()=>data.gas==='GN'?9.5:25.3; // PCI supuesto (kWh/m³), no válido para especificar medidores ni dimensionar proyectos reales.
  const localDemand=s=>s.applianceConnected?safe(s.powerKw,0,5000,0)/pci():0;
- // Topología: una sola raíz A, tramos dirigidos entre nodos y hasta 2 salidas por nodo.
- // La etiqueta T-AB significa inicio A, fin B; sus ramales deben tener startNode B.
- const nodeName=i=>{let r='';for(let n=i+1;n>0;n=Math.floor((n-1)/26))r=String.fromCharCode(65+(n-1)%26)+r;return r};
- const nodeNumber=name=>{let n=0;for(const c of name)n=n*26+c.charCodeAt(0)-64;return n-1};
- const isNode=x=>/^[A-Z]+$/.test(String(x||''));
- const segId=(a,b)=>'T-'+a+b;
- const endMap=segments=>Object.fromEntries(segments.map(s=>[s.endNode,s]));
- const segmentForNode=(segments,n)=>segments.find(s=>s.endNode===n)||null;
- const countDepartures=(segments,n)=>segments.filter(s=>s.startNode===n).length;
- const teeCount=(segments,n)=>{const outs=countDepartures(segments,n),hasAppliance=!!segmentForNode(segments,n)?.applianceConnected;return outs+Number(hasAppliance)>=2?1:0};
- const vectorPoint=(p,dir,L)=>p.map((v,i)=>v+directions[dir][i]*L);
- const close3=(a,b,eps=1e-6)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i])))<eps;
- const within=(n,a,b,eps=1e-6)=>n>=Math.min(a,b)-eps && n<=Math.max(a,b)+eps;
- // Extremos globales se calculan una sola vez en función de los nodos, no de dibujos independientes.
- function topology(segments){
-   const pos={A:[0,0,0]},edges={},processed=new Set();
-   function travel(n){for(const t of segments.filter(s=>s.startNode===n)){
-     if(processed.has(t.id))throw Error('La red contiene un ciclo');
-     processed.add(t.id);const a=pos[n];if(!a)throw Error('Conexión desconectada: '+t.id);
-     if(pos[t.endNode])throw Error('Un nodo tiene varias conexiones de entrada');
-     pos[t.endNode]=vectorPoint(a,t.dir,t.length);
-     edges[t.id]={start:a,end:pos[t.endNode],segment:t};travel(t.endNode);
-   }}
-   travel('A');if(processed.size!==segments.length)throw Error('Hay tramos desconectados del nodo A');
-   return {pos,edges};
- }
- // Las tuberías de la demo son ortogonales X,Y,Z. Se detectan solapes colineales,
- // cruces 3D y puntos coincidentes sin nodo compartido. Solo es válida la unión en extremos con igual letra.
- function collision(a,b){const eps=1e-6;const aa=directions[a.segment.dir].findIndex(v=>v!==0),bb=directions[b.segment.dir].findIndex(v=>v!==0);
-   const pa=a.start,qa=a.end,pb=b.start,qb=b.end;
-   if(aa===bb){
-     if([0,1,2].some(i=>i!==aa&&Math.abs(pa[i]-pb[i])>eps))return false;
-     const lo=Math.max(Math.min(pa[aa],qa[aa]),Math.min(pb[aa],qb[aa]));
-     const hi=Math.min(Math.max(pa[aa],qa[aa]),Math.max(pb[aa],qb[aa]));
-     if(hi-lo>eps)return true;
-     if(hi<lo-eps)return false;
-     const pts=[['startNode',pa],['endNode',qa]],qts=[['startNode',pb],['endNode',qb]];
-     return !pts.some(([ak,p])=>qts.some(([bk,q])=>close3(p,q)&&a.segment[ak]===b.segment[bk]));
-   }
-   const fixed=[0,1,2].find(i=>i!==aa&&i!==bb);
-   if(Math.abs(pa[fixed]-pb[fixed])>eps)return false;
-   if(!within(pb[aa],pa[aa],qa[aa])||!within(pa[bb],pb[bb],qb[bb]))return false;
-   const at=[0,0,0];at[aa]=pb[aa];at[bb]=pa[bb];at[fixed]=pa[fixed];
-   const aNode=close3(at,pa)?a.segment.startNode:close3(at,qa)?a.segment.endNode:null;
-   const bNode=close3(at,pb)?b.segment.startNode:close3(at,qb)?b.segment.endNode:null;
-   return !(aNode&&bNode&&aNode===bNode);
- }
- function clearance(a,b){
-   const ax=directions[a.segment.dir].findIndex(v=>v!==0),bx=directions[b.segment.dir].findIndex(v=>v!==0);
-   const gap=(v,x,y)=>Math.max(0,Math.min(x,y)-v,v-Math.max(x,y));
-   const a0=a.start,a1=a.end,b0=b.start,b1=b.end;
-   if(ax===bx){let sum=0;for(let k=0;k<3;k++){
-     const d=k===ax?Math.max(0,Math.max(Math.min(a0[k],a1[k]),Math.min(b0[k],b1[k]))-Math.min(Math.max(a0[k],a1[k]),Math.max(b0[k],b1[k]))):a0[k]-b0[k];sum+=d*d}
-     return Math.sqrt(sum);
-   }
-   const k=[0,1,2].find(i=>i!==ax&&i!==bx);
-   return Math.hypot(gap(b0[ax],a0[ax],a1[ax]),gap(a0[bx],b0[bx],b1[bx]),a0[k]-b0[k]);
- }
- function validateNetwork(segments){
-   if(segments.length>200)throw Error('La demo admite hasta 200 tramos');
-   const ids=new Set(),endNodes=new Set();
-   for(const t of segments){
-     if(!isNode(t.startNode)||!isNode(t.endNode)||t.startNode===t.endNode||!directions[t.dir]||!(t.length>0&&t.length<=200))throw Error('Datos de nodo, dirección o longitud inválidos');
-     if(t.id!==segId(t.startNode,t.endNode)||ids.has(t.id)||endNodes.has(t.endNode)||t.endNode==='A')throw Error('Hay tramos o nodos repetidos');
-     ids.add(t.id);endNodes.add(t.endNode);
-   }
-   if(countDepartures(segments,'A')>1)throw Error('El nodo de alimentación A solo admite un tramo de salida');
-   for(const t of segments){
-     if(countDepartures(segments,t.endNode)>2)throw Error('El nodo '+t.endNode+' admite como máximo una tee de tres vías');
-     if(countDepartures(segments,t.endNode)===2&&t.applianceConnected)throw Error('El nodo '+t.endNode+' tiene tres salidas incluyendo el artefacto. Divide la conexión en dos tees');
-     const incoming=segmentForNode(segments,t.startNode);
-     if(t.startNode==='A'){if(t.from!=='ROOT')throw Error('Origen raíz no válido')}
-     else if(!incoming||incoming.id!==t.from)throw Error('Los tramos deben vincularse al nodo final del tramo de origen');
-   }
-   const topo=topology(segments),edges=Object.values(topo.edges);
-   for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){
-     if(collision(edges[i],edges[j]))throw Error('Cruce o solapamiento entre '+edges[i].segment.id+' y '+edges[j].segment.id+'. Cambia dirección o longitud.');
-     const u=edges[i].segment,v=edges[j].segment,shareNode=[u.startNode,u.endNode].some(n=>n===v.startNode||n===v.endNode);
-     const radiusSum=(Number(u.diameter)+Number(v.diameter))/2000;
-     if(!shareNode&&clearance(edges[i],edges[j])+1e-6<radiusSum)throw Error('Separación insuficiente entre '+u.id+' y '+v.id+' (diámetros ilustrativos).');
-   }
-   return topo;
- }
- function suggestedNode(segments){const used=new Set(['A',...segments.flatMap(s=>[s.startNode,s.endNode])]);for(let i=1;i<300;i++)if(!used.has(nodeName(i)))return nodeName(i);throw Error('No quedan identificadores disponibles')}
- function convertLegacy(obj){
-   const edges=obj.segments,ids=new Map(edges.map(t=>[t.id,t])),connected=new Map([['ROOT',{node:'A',id:'ROOT'}]]);
-   const remaining=new Set(ids.keys());let nodeIdx=1;
-   while(remaining.size){let progress=false;
-     for(const [oldId,t] of ids){if(!remaining.has(oldId)||!connected.has(t.from))continue;
-       const parent=connected.get(t.from),start=parent.node,end=nodeName(nodeIdx++);
-       t.startNode=start;t.endNode=end;t.id=segId(start,end);t.from=parent.id;
-       connected.set(oldId,{node:end,id:t.id});remaining.delete(oldId);progress=true;
-     }
-     if(!progress)throw Error('La red anterior tiene un ciclo o un vínculo inexistente');
-   }
-   return obj;
- }
- const defaults=()=>({name:'Instalación demostrativa',sheet:{address:'',owner:'',installer:'',license:'',code:'GP-ISO-001'},gas:'GLP',supplyKpa:2.8,limitPa:150,vent:{name:'Cocina',length:4.5,width:3.4,height:2.4,power:24,high:120,low:220,refHigh:150,refLow:150},segments:[
- {id:'T-AB',startNode:'A',endNode:'B',from:'ROOT',length:8,diameter:9.525,dir:'+X',material:'cobre',elbows:2,tees:1,valves:1,device:'Distribuidor',applianceConnected:false,deviceType:'otro',powerKw:0},
- {id:'T-BC',startNode:'B',endNode:'C',from:'T-AB',length:5,diameter:9.525,dir:'+X',material:'cobre',elbows:2,tees:0,valves:1,device:'Calefón',applianceConnected:true,deviceType:'calefon',powerKw:20},
- {id:'T-BD',startNode:'B',endNode:'D',from:'T-AB',length:4,diameter:12.7,dir:'+Z',material:'cobre',elbows:3,tees:0,valves:1,device:'Cocina',applianceConnected:true,deviceType:'cocina',powerKw:14},
- {id:'T-CE',startNode:'C',endNode:'E',from:'T-BC',length:4,diameter:12.7,dir:'+Z',material:'cobre',elbows:1,tees:0,valves:1,device:'Calefactor',applianceConnected:true,deviceType:'calefactor',powerKw:10},
- {id:'T-DF',startNode:'D',endNode:'F',from:'T-BD',length:2,diameter:12.7,dir:'+Y',material:'cobre',elbows:1,tees:0,valves:1,device:'Secadora',applianceConnected:true,deviceType:'secadora',powerKw:6}
- ]});
- let data=defaults(), selected='T-AB', page='modelo', camera={yaw:-.64,pitch:.68,zoom:1}, cache={}, pointMap=[],hitAccessories=[], optimization=null;
+ const defaults=createDefaultProject;
+ let data=defaults(), recoveredDraft=false, initializing=true, selected='T-AB', page='modelo', camera={yaw:-.64,pitch:.68,zoom:1}, cache={}, pointMap=[],hitAccessories=[], optimization=null;
+ try{const saved=loadDraft();if(saved){data=saved.project;recoveredDraft=true}}catch(error){console.warn('No se pudo recuperar el borrador local:',error.message);const status=$('draftStatus');if(status)status.textContent='Borrador local inválido; abre una copia JSON'}
+ selected=data.segments[0]?.id||null;
  const safe=(v,min,max,def)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):def};
  const format=(n,k=1)=>Number(n).toLocaleString('es-CL',{minimumFractionDigits:k,maximumFractionDigits:k});
  const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -155,6 +51,8 @@
   return {original,result:current,changes,overrides,improved:original.worst-current.worst};
  }
  function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2500)}
+ let draftErrorShown=false;
+ function persistDraft(){if(initializing)return;try{saveDraft(data);draftErrorShown=false;const status=$('draftStatus');if(status)status.textContent='Borrador guardado en este navegador'}catch(error){const status=$('draftStatus');if(status)status.textContent='Guardado automático no disponible';if(!draftErrorShown){console.warn('No se pudo guardar el borrador local:',error.message);draftErrorShown=true}}}
  function updateStats(){cache=simulate();$('metricSegments').textContent=data.segments.length;$('metricLength').textContent=format(data.segments.reduce((a,s)=>a+Number(s.length),0))+' m de tuberías';$('metricFlow').innerHTML=format(cache.totalFlow,2)+' <span class="unit">m³/h</span>';$('metricDrop').innerHTML=format(cache.worst,0)+' <span class="unit">Pa</span>';let r=$('metricResult');r.className='statvalue '+(cache.badCount?'color-red':'color-green');r.textContent=cache.badCount?'Revisar':'Dentro';$('metricResultFoot').textContent=cache.badCount?cache.badCount+' de '+cache.terminals.length+' puntos superan el umbral':cache.terminals.length+' puntos bajo el umbral';}
  function updateSegmentList(){const el=$('segmentList');el.innerHTML=data.segments.map((s,index)=>{const c=cache.byId[s.id],color=c?.loss>data.limitPa*.65?'color-red':c?.loss>data.limitPa*.18?'color-amber':'color-green';return `<button class="segment ${s.id===selected?'active':''}" data-segid="${escapeHTML(s.id)}"><span class="seg-num">${escapeHTML(s.startNode)}→${escapeHTML(s.endNode)}</span><span class="seg-main"><div class="seg-name">${escapeHTML(s.id)} <span style="color:#7393a6;font-weight:500">· ${escapeHTML(s.device||'Derivación')}</span></div><div class="seg-detail">${format(s.length)} m · Ø ${diaLabel(s.diameter)} · ${format(c?.flow||0,2)} m³/h</div></span><span class="seg-right"><div class="seg-pressure ${color}">${format(c?.loss||0,1)} Pa</div><div class="seg-cap">en el tramo</div></span></button>`}).join('')||'<p class="note">Agrega un tramo para comenzar.</p>';
   const parent=data.segments.find(s=>s.id===selected);const n=parent?.endNode||'A',depart=countDepartures(data.segments,n);$('connectionHint').innerHTML=parent?`<strong>Conexión desde nodo ${escapeHTML(n)}</strong> · ${depart===0?(parent?.applianceConnected?'Conexión a artefacto; admite una salida adicional':'Extremo libre'):depart===1?(parent?.applianceConnected?'Tee completa (artefacto + salida)':'Una salida; puedes crear una tee'):'Tee completa (dos salidas)'}<br><span>Nuevo tramo desde este extremo: T-${escapeHTML(n)}…. Para derivar desde otro nodo, selecciona el tramo que termina allí.</span>`:'<strong>Inicio en nodo A</strong> · Alimentación de la red';$('addBtn').disabled=depart>=(parent?(parent.applianceConnected?1:2):1);
@@ -192,7 +90,7 @@
    $('removeBtn').addEventListener('click',()=>{const remove=new Set([selected]);let changed=true;while(changed){changed=false;for(const x of data.segments){if(remove.has(x.from)&&!remove.has(x.id)){remove.add(x.id);changed=true}}}data.segments=data.segments.filter(x=>!remove.has(x.id));selected=data.segments[0]?.id||null;renderEditor();refresh();toast('Tramo y ramales asociados eliminados')});
  }
  function selectSegment(id){if(!data.segments.some(s=>s.id===id))return;selected=id;renderEditor();updateSegmentList();drawScene()}
- function refresh(editor=true){updateStats();updateSegmentList();if(editor)renderEditor();optimization=findOptimization();updateAnalysis();updateVent();drawScene()}
+ function refresh(editor=true){updateStats();updateSegmentList();if(editor)renderEditor();optimization=findOptimization();updateAnalysis();updateVent();drawScene();persistDraft()}
  function addSegment(){
    const origin=data.segments.find(s=>s.id===selected)||null;
    const start=origin?.endNode||'A';const limit=origin?(origin.applianceConnected?1:2):1;
@@ -217,7 +115,7 @@
  }
  function applyOptimization(){if(!optimization||!optimization.changes.length)return;for(const c of optimization.changes){let x=data.segments.find(x=>x.id===c.id);if(x)x.diameter=c.to}refresh();toast('Diámetros aplicados al proyecto de demostración')}
  function initVentFields(){const ids={roomName:'name',roomLength:'length',roomWidth:'width',roomHeight:'height',roomPower:'power',ventHigh:'high',ventLow:'low',refHigh:'refHigh',refLow:'refLow'};
-  for(const [id,key] of Object.entries(ids)){$(id).value=data.vent[key];$(id).onchange=e=>{data.vent[key]=key==='name'?e.target.value:safe(e.target.value,0,1e7,data.vent[key]);updateVent()}}}
+  for(const [id,key] of Object.entries(ids)){$(id).value=data.vent[key];$(id).onchange=e=>{data.vent[key]=key==='name'?e.target.value:safe(e.target.value,0,1e7,data.vent[key]);updateVent();persistDraft()}}}
  function updateVent(){let v=data.vent,vol=v.length*v.width*v.height;const deficitHigh=Math.max(0,v.refHigh-v.high),deficitLow=Math.max(0,v.refLow-v.low);
   $('ventMetrics').innerHTML=`<div class="vent-row"><div><div class="vent-title">Volumen del recinto</div><div class="vent-desc">Largo × ancho × alto</div></div><div class="vent-val">${format(vol,2)} m³</div></div><div class="vent-row"><div><div class="vent-title">Potencia declarada</div><div class="vent-desc">Solo dato informativo</div></div><div class="vent-val">${format(v.power)} kW</div></div><div class="vent-row"><div><div class="vent-title">Abertura superior</div><div class="vent-desc">Comparación con referencia manual</div></div><div class="vent-val ${deficitHigh?'color-red':'color-green'}">${deficitHigh?'Faltan '+format(deficitHigh,0):'Referencia cubierta'}<div style="font-size:10px;font-weight:500">${deficitHigh?'cm²':' '}</div></div></div><div class="vent-row"><div><div class="vent-title">Abertura inferior</div><div class="vent-desc">Comparación con referencia manual</div></div><div class="vent-val ${deficitLow?'color-red':'color-green'}">${deficitLow?'Faltan '+format(deficitLow,0):'Referencia cubierta'}<div style="font-size:10px;font-weight:500">${deficitLow?'cm²':' '}</div></div></div>`;
   $('ventBars').innerHTML=[['Superior',v.high,v.refHigh],['Inferior',v.low,v.refLow]].map(([label,a,b])=>`<div class="bar-block"><div class="bar-title"><span>${label} · ${format(a,0)} / ${format(b,0)} cm²</span><strong>${b?format(a/b*100,0):'—'}${b?' %':''}</strong></div><div class="bar-bg"><div class="bar-fill ${a<b?'fail':''}" style="width:${b?Math.min(100,100*a/b):100}%"></div></div></div>`).join('');
@@ -778,23 +676,18 @@
 
  $('addBtn').onclick=addSegment;$('applyOptimizer').onclick=applyOptimization;$('restartBtn').onclick=()=>{if(!confirm('¿Restablecer el ejemplo? Se perderán los cambios que no hayas guardado en JSON.'))return;data=defaults();selected='T-AB';camera={yaw:-.64,pitch:.68,zoom:1};syncSettings();initVentFields();refresh();setPage('modelo');toast('Ejemplo restaurado')};document.querySelectorAll('.navbtn[data-page]').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
  $('gasType').onchange=e=>{data.gas=e.target.value;refresh()};$('supplyPressure').onchange=e=>{data.supplyKpa=safe(e.target.value,.1,500,data.supplyKpa);e.target.value=data.supplyKpa;refresh(false)};$('limitDrop').onchange=e=>{data.limitPa=safe(e.target.value,1,20000,data.limitPa);e.target.value=data.limitPa;refresh(false)};
- $('exportBtn').onclick=()=>{const str=JSON.stringify({...data,format:'GasPlan3D-demo',version:3},null,2),blob=new Blob([str],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gasplan-proyecto.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);toast('Archivo JSON generado')};
+ $('exportBtn').onclick=()=>{const blob=new Blob([exportProject(data)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gasplan-proyecto.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);toast('Archivo JSON generado')};
  $('importBtn').onclick=()=>$('fileInput').click();
  $('fileInput').onchange=async(e)=>{const f=e.target.files?.[0];if(!f)return;
    try{
-     let obj=JSON.parse(await f.text());if(obj.format!=='GasPlan3D-demo'||!Array.isArray(obj.segments)||obj.segments.length>200)throw Error('Formato no reconocido');
-     const ids=new Set();for(const t of obj.segments){if(!t.id||ids.has(t.id)||!directions[t.dir]||typeof t.length!=='number'||typeof t.diameter!=='number')throw Error('Tramos inválidos');ids.add(t.id)}
-     if(!obj.segments.every(t=>t.startNode&&t.endNode))convertLegacy(obj);
-     for(const t of obj.segments){const oldDemand=safe(t.demand,0,500,0);t.diameter=normalizeDiameter(t.diameter);if(typeof t.applianceConnected!=='boolean')t.applianceConnected=oldDemand>0;t.deviceType=applianceTypes.some(x=>x[0]===t.deviceType)?t.deviceType:inferApplianceType(t.device);t.powerKw=safe(t.powerKw??oldDemand*(obj.gas==='GN'?9.5:25.3),0,5000,0);t.valves=Math.round(safe(t.valves,0,30,0));t.elbows=Math.round(safe(t.elbows,0,30,0));t.device=String(t.device||'').slice(0,40)}
-     if(!obj.vent)throw Error('Datos de ventilación incompletos');
-     validateNetwork(obj.segments);data=obj;data.gas=data.gas==='GN'?'GN':'GLP';data.supplyKpa=safe(data.supplyKpa,.1,500,2.8);data.limitPa=safe(data.limitPa,1,20000,150);
+     const obj=normalizeProject(JSON.parse(await f.text()));data=obj;
      selected=data.segments[0]?.id||null;syncSettings();initVentFields();refresh();setPage('modelo');toast('Red conectada importada correctamente');
    }catch(err){toast('Proyecto rechazado: '+err.message)}e.target.value='';
  };
  function syncSettings(){$('gasType').value=data.gas;$('supplyPressure').value=data.supplyKpa;$('limitDrop').value=data.limitPa;syncSheetFields()}
  function syncSheetFields(){data.sheet??={address:'',owner:'',installer:'',license:'',code:'GP-ISO-001'};
   const pairs={sheetTitle:['name'],sheetAddress:['sheet','address'],sheetOwner:['sheet','owner'],sheetInstaller:['sheet','installer'],sheetLicense:['sheet','license'],sheetCode:['sheet','code']};
-  for(const [id,keys] of Object.entries(pairs)){$(id).value=keys.length===1?(data.name||''):(data.sheet[keys[1]]||'');$(id).oninput=e=>{if(keys.length===1)data.name=e.target.value;else data.sheet[keys[1]]=e.target.value}}}
+  for(const [id,keys] of Object.entries(pairs)){$(id).value=keys.length===1?(data.name||''):(data.sheet[keys[1]]||'');$(id).oninput=e=>{if(keys.length===1)data.name=e.target.value;else data.sheet[keys[1]]=e.target.value;persistDraft()}}}
 
- syncSettings();initVentFields();refresh();window.addEventListener('resize',()=>requestAnimationFrame(drawScene));
+ syncSettings();initVentFields();refresh();initializing=false;if(recoveredDraft)toast('Borrador local recuperado automáticamente');window.addEventListener('resize',()=>requestAnimationFrame(drawScene));
 })();

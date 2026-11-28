@@ -44,13 +44,65 @@
     gasPcsKwhM3: null
   });
 
+  const MAX_VENT_SECTORS = 20;
+  function normalizeVentSectors(sourceVent, fallback) {
+    const rawList = Array.isArray(sourceVent?.sectors) && sourceVent.sectors.length
+      ? sourceVent.sectors
+      : [{
+          id: 'S1',
+          name: 'Sector 1',
+          length: sourceVent?.length ?? fallback.length,
+          width: sourceVent?.width ?? fallback.width,
+          height: sourceVent?.height ?? fallback.height
+        }];
+    if (rawList.length > MAX_VENT_SECTORS) throw Error('Se admiten hasta ' + MAX_VENT_SECTORS + ' sectores por recinto');
+    return rawList.map((sector, index) => {
+      if (!sector || typeof sector !== 'object' || Array.isArray(sector)) throw Error('Sector de recinto inválido');
+      const id = typeof sector.id === 'string' && sector.id ? sector.id.slice(0, 20) : 'S' + (index + 1);
+      const name = String(sector.name ?? ('Sector ' + (index + 1))).slice(0, 40);
+      return {
+        id,
+        name,
+        length: finiteField(sector, 'length', fallback.length, 0, 1e7),
+        width: finiteField(sector, 'width', fallback.width, 0, 1e7),
+        height: finiteField(sector, 'height', fallback.height, 0, 1e7)
+      };
+    });
+  }
+  function ventTotals(vent) {
+    const fallback = { length: 0, width: 0, height: 0 };
+    const list = Array.isArray(vent?.sectors) && vent.sectors.length
+      ? vent.sectors
+      : [vent || fallback];
+    let areaM2 = 0, volumeM3 = 0;
+    const sectors = list.map((sector, index) => {
+      const length = Math.max(0, Number(sector?.length) || 0);
+      const width = Math.max(0, Number(sector?.width) || 0);
+      const height = Math.max(0, Number(sector?.height) || 0);
+      const sectorArea = length * width;
+      const sectorVol = sectorArea * height;
+      areaM2 += sectorArea;
+      volumeM3 += sectorVol;
+      return {
+        id: sector?.id || ('S' + (index + 1)),
+        name: sector?.name || ('Sector ' + (index + 1)),
+        length,
+        width,
+        height,
+        areaM2: sectorArea,
+        volumeM3: sectorVol
+      };
+    });
+    return { sectors, count: sectors.length, areaM2, volumeM3 };
+  }
+
   const createDefaultProject = () => ({
     name:'Instalación demostrativa',
     sheet:{address:'',owner:'',installer:'',license:'',code:'GP-ISO-001'},
     gas:'GLP', supplyKpa:2.8, limitPa:150,
     engineering:defaultEngineering(),
     sourceAssembly:sourceAssemblyApi.createDefault(2),
-    vent:{name:'Cocina',applianceCategory:'manual',length:4.5,width:3.4,height:2.4,power:24,high:120,low:220,refHigh:150,refLow:150},
+    vent:{name:'Cocina',applianceCategory:'manual',length:4.5,width:3.4,height:2.4,sectors:[{id:'S1',name:'Sector 1',length:4.5,width:3.4,height:2.4}],power:24,high:120,low:220,refHigh:150,refLow:150},
     segments:[
       {id:'T-AB',startNode:'A',endNode:'B',from:'ROOT',length:8,subsegments:[{id:'P1',length:8,dir:'+X'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:9.525,dir:'+X',material:'cobre',elbows:0,tees:1,valves:0,device:'Distribuidor',applianceConnected:false,deviceType:'otro',powerKw:0},
       {id:'T-BC',startNode:'B',endNode:'C',from:'T-AB',length:5,subsegments:[{id:'P1',length:5,dir:'+X'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:9.525,dir:'+X',material:'cobre',elbows:0,tees:0,valves:1,device:'Calefón',applianceConnected:true,deviceType:'calefon',powerKw:20},
@@ -177,12 +229,14 @@
     network.validateNetwork(normalizedSegments);
 
     const sourceVent = input.vent && typeof input.vent === 'object' && !Array.isArray(input.vent) ? input.vent : defaults.vent;
+    const ventSectors = normalizeVentSectors(sourceVent, defaults.vent);
     const vent = {
       name:String(sourceVent.name ?? defaults.vent.name).slice(0,60),
       applianceCategory:['manual','tipoA','tipoAB','tipoB','tipoC'].includes(sourceVent.applianceCategory) ? sourceVent.applianceCategory : 'manual',
-      length:finiteField(sourceVent,'length',defaults.vent.length,0,1e7),
-      width:finiteField(sourceVent,'width',defaults.vent.width,0,1e7),
-      height:finiteField(sourceVent,'height',defaults.vent.height,0,1e7),
+      length:ventSectors[0].length,
+      width:ventSectors[0].width,
+      height:ventSectors[0].height,
+      sectors:ventSectors,
       power:finiteField(sourceVent,'power',defaults.vent.power,0,5000),
       high:finiteField(sourceVent,'high',defaults.vent.high,0,1e7),
       low:finiteField(sourceVent,'low',defaults.vent.low,0,1e7),
@@ -222,5 +276,5 @@
     return JSON.stringify(normalized, null, 2);
   }
 
-  return {FORMAT, VERSION, diaOptions, teeTypes:fittingCatalog.teeTypes, applianceTypes, applianceName, inferApplianceType, defaultEngineering, createDefaultProject, normalizeProject, exportProject};
+  return {FORMAT, VERSION, MAX_VENT_SECTORS, diaOptions, teeTypes:fittingCatalog.teeTypes, applianceTypes, applianceName, inferApplianceType, defaultEngineering, ventTotals, createDefaultProject, normalizeProject, exportProject};
 });

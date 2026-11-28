@@ -5,7 +5,7 @@
  const {cad:cadExport,sheetSvg,pdf:pdfExport}=window.GasPlan3D.exporters;
  const {exportIsoSvg:renderIsoSvg}=sheetSvg;
  const {directions,segmentId:segId,countDepartures,teeCount,validateNetwork,validateDiameterConnections,diameterConflicts,suggestedNode,splitSegmentForBranch}=network;
- const {diaOptions,applianceTypes,applianceName,createDefaultProject,normalizeProject,exportProject}=projectApi;
+ const {diaOptions,applianceTypes,applianceName,createDefaultProject,normalizeProject,exportProject,ventTotals,MAX_VENT_SECTORS}=projectApi;
  const {loadDraft,saveDraft}=draft;
  const {simulate,findOptimization,withOptimizedDiameters,demandForAppliance,lowerHeatingValue,pressureStatus}=hydraulics;
  const {regulatorCountForCylinders}=sourceAssemblyApi;
@@ -344,8 +344,66 @@
   refresh();
   toast('Diámetros aplicados al proyecto de demostración');
  }
- function initVentFields(){const ids={roomName:'name',roomLength:'length',roomWidth:'width',roomHeight:'height',roomPower:'power',ventHigh:'high',ventLow:'low',refHigh:'refHigh',refLow:'refLow'};
+ function syncVentLegacyDims(){
+  const first=data.vent.sectors?.[0];
+  if(!first)return;
+  data.vent.length=first.length;data.vent.width=first.width;data.vent.height=first.height;
+ }
+ function renderVentSectors(){
+  if(!Array.isArray(data.vent.sectors)||!data.vent.sectors.length){
+   data.vent.sectors=[{id:'S1',name:'Sector 1',length:safe(data.vent.length,0,1e7,0),width:safe(data.vent.width,0,1e7,0),height:safe(data.vent.height,0,1e7,0)}];
+  }
+  const list=$('ventSectorsList'),addSectorBtn=$('addVentSectorBtn');
+  if(addSectorBtn){
+   addSectorBtn.disabled=data.vent.sectors.length>=MAX_VENT_SECTORS;
+   addSectorBtn.onclick=()=>{
+    if(data.vent.sectors.length>=MAX_VENT_SECTORS){toast('Máximo '+MAX_VENT_SECTORS+' sectores por recinto');return}
+    const nextIndex=data.vent.sectors.length+1;
+    const refHeight=data.vent.sectors.at(-1)?.height??data.vent.height??2.4;
+    data.vent.sectors.push({id:'S'+nextIndex,name:'Sector '+nextIndex,length:2,width:2,height:refHeight});
+    syncVentLegacyDims();renderVentSectors();updateVent();persistDraft();recordHistory();
+    toast('Sector '+nextIndex+' agregado al recinto');
+   };
+  }
+  if(!list)return;
+  const single=data.vent.sectors.length<=1;
+  list.innerHTML=data.vent.sectors.map((sector,index)=>{
+   const area=Number(sector.length||0)*Number(sector.width||0),vol=area*Number(sector.height||0);
+   return `<div class="vent-sector-card" data-sector-index="${index}">
+     <div class="vent-sector-top">
+       <div class="field"><label for="sector-name-${index}">Sector ${index+1}</label><input id="sector-name-${index}" type="text" maxlength="40" value="${escapeHTML(sector.name||('Sector '+(index+1)))}" data-sector-idx="${index}" data-sector-key="name"></div>
+       <button class="btn btn-small route-remove" type="button" data-sector-remove="${index}" aria-label="Eliminar sector ${index+1}" ${single?'disabled':''}>×</button>
+     </div>
+     <div class="vent-sector-dims">
+       <div class="field"><label for="sector-len-${index}">Largo (m)</label><input id="sector-len-${index}" type="number" inputmode="decimal" min="0" step="0.1" value="${escapeHTML(sector.length)}" data-sector-idx="${index}" data-sector-key="length"></div>
+       <div class="field"><label for="sector-wid-${index}">Ancho (m)</label><input id="sector-wid-${index}" type="number" inputmode="decimal" min="0" step="0.1" value="${escapeHTML(sector.width)}" data-sector-idx="${index}" data-sector-key="width"></div>
+       <div class="field"><label for="sector-hei-${index}">Alto (m)</label><input id="sector-hei-${index}" type="number" inputmode="decimal" min="0" step="0.1" value="${escapeHTML(sector.height)}" data-sector-idx="${index}" data-sector-key="height"></div>
+     </div>
+     <div class="vent-sector-foot"><span>Área: <strong>${format(area,2)} m²</strong></span><span>Volumen: <strong>${format(vol,2)} m³</strong></span></div>
+   </div>`;
+  }).join('');
+  list.querySelectorAll('[data-sector-key]').forEach(input=>{
+   input.addEventListener('change',e=>{
+    const idx=Number(e.target.dataset.sectorIdx),key=e.target.dataset.sectorKey,sector=data.vent.sectors[idx];
+    if(!sector)return;
+    sector[key]=key==='name'?(e.target.value.trim()||('Sector '+(idx+1))):safe(e.target.value,0,1e7,sector[key]);
+    syncVentLegacyDims();renderVentSectors();updateVent();persistDraft();recordHistory();
+   });
+  });
+  list.querySelectorAll('[data-sector-remove]').forEach(btn=>{
+   btn.addEventListener('click',()=>{
+    if(data.vent.sectors.length<=1)return;
+    const idx=Number(btn.dataset.sectorRemove);
+    data.vent.sectors.splice(idx,1);
+    data.vent.sectors=data.vent.sectors.map((s,i)=>({...s,id:'S'+(i+1)}));
+    syncVentLegacyDims();renderVentSectors();updateVent();persistDraft();recordHistory();
+    toast('Sector eliminado del recinto');
+   });
+  });
+ }
+ function initVentFields(){const ids={roomName:'name',roomPower:'power',ventHigh:'high',ventLow:'low',refHigh:'refHigh',refLow:'refLow'};
   for(const [id,key] of Object.entries(ids)){$(id).value=data.vent[key];$(id).onchange=e=>{data.vent[key]=key==='name'?e.target.value:safe(e.target.value,0,1e7,data.vent[key]);updateVent();persistDraft();recordHistory()}}
+  renderVentSectors();
   const cat=$('roomApplianceCategory');
   if(cat){cat.value=data.vent.applianceCategory||'manual';cat.onchange=e=>{data.vent.applianceCategory=e.target.value;updateVent();persistDraft();recordHistory()}}
   const applyBtn=$('applyVentReference');
@@ -358,8 +416,11 @@
    toast('Referencias orientativas aplicadas ('+ref.highCm2+' / '+ref.lowCm2+' cm²)');
   }}
  }
- function updateVent(){let v=data.vent,vol=v.length*v.width*v.height;const deficitHigh=Math.max(0,v.refHigh-v.high),deficitLow=Math.max(0,v.refLow-v.low);
-  $('ventMetrics').innerHTML=`<div class="vent-row"><div><div class="vent-title">Volumen del recinto</div><div class="vent-desc">Largo × ancho × alto</div></div><div class="vent-val">${format(vol,2)} m³</div></div><div class="vent-row"><div><div class="vent-title">Potencia declarada</div><div class="vent-desc">Solo dato informativo</div></div><div class="vent-val">${format(v.power)} kW</div></div><div class="vent-row"><div><div class="vent-title">Abertura superior</div><div class="vent-desc">Comparación con referencia</div></div><div class="vent-val ${deficitHigh?'color-red':'color-green'}">${deficitHigh?'Faltan '+format(deficitHigh,0):'Referencia cubierta'}<div style="font-size:10px;font-weight:500">${deficitHigh?'cm²':' '}</div></div></div><div class="vent-row"><div><div class="vent-title">Abertura inferior</div><div class="vent-desc">Comparación con referencia</div></div><div class="vent-val ${deficitLow?'color-red':'color-green'}">${deficitLow?'Faltan '+format(deficitLow,0):'Referencia cubierta'}<div style="font-size:10px;font-weight:500">${deficitLow?'cm²':' '}</div></div></div>`;
+ function updateVent(){const v=data.vent,totals=ventTotals(v),deficitHigh=Math.max(0,v.refHigh-v.high),deficitLow=Math.max(0,v.refLow-v.low);
+  const sectorsSummary=$('ventSectorsSummary');
+  if(sectorsSummary)sectorsSummary.textContent=`${totals.count} ${totals.count===1?'sector':'sectores'} · ${format(totals.areaM2,2)} m² · ${format(totals.volumeM3,2)} m³`;
+  const dimsDesc=totals.count>1?`Suma de ${totals.count} sectores`:'Largo × ancho × alto';
+  $('ventMetrics').innerHTML=`<div class="vent-row"><div><div class="vent-title">Superficie total del recinto</div><div class="vent-desc">${dimsDesc}</div></div><div class="vent-val">${format(totals.areaM2,2)} m²</div></div><div class="vent-row"><div><div class="vent-title">Volumen total del recinto</div><div class="vent-desc">${dimsDesc}</div></div><div class="vent-val">${format(totals.volumeM3,2)} m³</div></div><div class="vent-row"><div><div class="vent-title">Potencia declarada</div><div class="vent-desc">Solo dato informativo</div></div><div class="vent-val">${format(v.power)} kW</div></div><div class="vent-row"><div><div class="vent-title">Abertura superior</div><div class="vent-desc">Comparación con referencia</div></div><div class="vent-val ${deficitHigh?'color-red':'color-green'}">${deficitHigh?'Faltan '+format(deficitHigh,0):'Referencia cubierta'}<div style="font-size:10px;font-weight:500">${deficitHigh?'cm²':' '}</div></div></div><div class="vent-row"><div><div class="vent-title">Abertura inferior</div><div class="vent-desc">Comparación con referencia</div></div><div class="vent-val ${deficitLow?'color-red':'color-green'}">${deficitLow?'Faltan '+format(deficitLow,0):'Referencia cubierta'}<div style="font-size:10px;font-weight:500">${deficitLow?'cm²':' '}</div></div></div>`;
   $('ventBars').innerHTML=[['Superior',v.high,v.refHigh],['Inferior',v.low,v.refLow]].map(([label,a,b])=>`<div class="bar-block"><div class="bar-title"><span>${label} · ${format(a,0)} / ${format(b,0)} cm²</span><strong>${b?format(a/b*100,0):'—'}${b?' %':''}</strong></div><div class="bar-bg"><div class="bar-fill ${a<b?'fail':''}" style="width:${b?Math.min(100,100*a/b):100}%"></div></div></div>`).join('');
   const refNote=$('ventReferenceNote');
   if(refNote){

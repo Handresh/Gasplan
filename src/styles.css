@@ -477,6 +477,15 @@ summary { font-weight: 650; }
 .rec-diff { color: var(--accent); font-size: 18px; font-weight: 720; }
 .rec-foot { color: var(--muted); font-size: 12px; }
 #applyOptimizer { width: 100%; }
+.vent-sectors-box { gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--subtle); }
+.vent-sectors-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.vent-sectors-head label { display: block; color: var(--text); font-size: 13px; font-weight: 700; }
+.vent-sectors-list { display: grid; gap: 8px; }
+.vent-sector-card { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.vent-sector-top { display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 8px; align-items: end; }
+.vent-sector-dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.vent-sector-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vent-sector-foot strong { color: var(--text); }
 .vent-result, .vent-bars { padding: 0 var(--panel-pad) 15px; }
 .vent-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .vent-title, .vent-val { font-weight: 700; }

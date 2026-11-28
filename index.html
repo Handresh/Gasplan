@@ -159,9 +159,13 @@
       <div class="vent-layout"><div class="panel"><div class="panel-head"><h2 class="panel-title">Datos del recinto</h2></div><div class="muted-section"><div class="field-grid">
           <div class="field wide"><label for="roomName">Identificación</label><input id="roomName" type="text" maxlength="60"></div>
           <div class="field wide"><label for="roomApplianceCategory">Tipo de artefactos del recinto</label><select id="roomApplianceCategory"><option value="manual">Referencia manual</option><option value="tipoA">Solo Tipo A (ej. cocina)</option><option value="tipoAB">Combinado Tipo A + Tipo B</option><option value="tipoB">Solo Tipo B (tiro natural)</option><option value="tipoC">Tipo C (cámara estanca)</option></select></div>
-          <div class="field"><label for="roomLength">Largo (m)</label><input id="roomLength" type="number" inputmode="decimal" min="0.1" step="0.1"></div>
-          <div class="field"><label for="roomWidth">Ancho (m)</label><input id="roomWidth" type="number" inputmode="decimal" min="0.1" step="0.1"></div>
-          <div class="field"><label for="roomHeight">Altura (m)</label><input id="roomHeight" type="number" inputmode="decimal" min="0.1" step="0.1"></div>
+          <div class="field wide vent-sectors-box">
+            <div class="vent-sectors-head">
+              <div><label>Sectores del recinto</label><p class="hint" id="ventSectorsSummary"></p></div>
+              <button class="btn btn-small btn-primary" id="addVentSectorBtn" type="button">+ Agregar sector</button>
+            </div>
+            <div class="vent-sectors-list" id="ventSectorsList"></div>
+          </div>
           <div class="field"><label for="roomPower">Potencia instalada (kW)</label><input id="roomPower" type="number" inputmode="decimal" min="0" step="0.1"></div>
           <div class="field"><label for="ventHigh">Área libre superior disponible (cm²)</label><input id="ventHigh" type="number" inputmode="numeric" min="0" step="5"></div>
           <div class="field"><label for="ventLow">Área libre inferior disponible (cm²)</label><input id="ventLow" type="number" inputmode="numeric" min="0" step="5"></div>

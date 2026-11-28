@@ -367,17 +367,17 @@
   push(R(rx,ry,rw,rh,'fill="white" stroke="#888" stroke-width=".9"'));
   push(T(rx+rw/2,ry+24,upper(short(data.vent?.name||'RECINTO',20)),12,'text-anchor="middle" class="b"'));
   push(L(rx+12,ry+34,rx+rw-12,ry+34,.7));
-  const supArea=Number(data.vent?.length||0)*Number(data.vent?.width||0),supVol=supArea*Number(data.vent?.height||0);
+  const ventSum=project.ventTotals(data.vent);
   const roomRows=[
-   `SUP.: ${supArea>0?one(supArea)+' m²':'SIN INFORMAR'}`,
-   `VOL.: ${supVol>0?one(supVol)+' m³':'SIN INFORMAR'}`,
+   `SUP.: ${ventSum.areaM2>0?one(ventSum.areaM2)+' m²':'SIN INFORMAR'}`,
+   `VOL.: ${ventSum.volumeM3>0?one(ventSum.volumeM3)+' m³':'SIN INFORMAR'}`,
    `POT. RECINTO: ${one(data.vent?.power)} kW`,
    `VENT. SUP.: ${one(data.vent?.high)} cm²`,
    `VENT. INF.: ${one(data.vent?.low)} cm²`,
    `REF. SUP/INF: ${one(data.vent?.refHigh)} / ${one(data.vent?.refLow)}`
   ];
   roomRows.forEach((lineText,idx)=>push(T(rx+14,ry+60+idx*24,lineText,10.2)));
-  push(T(rx+14,ry+232,'Datos declarados · Sin obra civil.',8.5,'class="sm"'));
+  push(T(rx+14,ry+232,ventSum.count>1?`Suma de ${ventSum.count} sectores · Sin obra civil.`:'Datos declarados · Sin obra civil.',8.5,'class="sm"'));
   const planTitle='PLANTA ESQUEMÁTICA · '+short(projectName,48),planTitleW=Math.min(920,Math.max(240,planTitle.length*8.4));
   push(T(62,865,planTitle,14.5,'class="b"'));
   push(L(62,870,62+planTitleW,870,1.3));

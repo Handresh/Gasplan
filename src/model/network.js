@@ -277,6 +277,145 @@
     throw Error('No quedan identificadores disponibles');
   }
 
+  function splitSegmentForBranch(segments, targetId, branchOptions = {}) {
+    const targetIndex = segments.findIndex(segment => segment.id === targetId);
+    if (targetIndex < 0) throw Error('No se encontró el tramo seleccionado para derivar');
+    const target = segments[targetIndex];
+    const parts = subsegmentsOf(target);
+    const totalLength = routeLength(target);
+    if (totalLength < 2 * MIN_SUBSEGMENT_LENGTH - 1e-9) {
+      throw Error('El tramo es demasiado corto (mínimo 0,02 m) para insertar una derivación intermedia');
+    }
+
+    const targetHalf = totalLength / 2;
+    const firstParts = [];
+    const secondParts = [];
+    let accumulated = 0;
+    let splitDone = false;
+    let splitDir = parts[0].dir;
+
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      const len = Number(part.length);
+      if (splitDone) {
+        secondParts.push({ length: len, dir: part.dir });
+        continue;
+      }
+      const nextAcc = accumulated + len;
+      if (nextAcc < targetHalf - 1e-6 && i < parts.length - 1) {
+        firstParts.push({ length: len, dir: part.dir });
+        accumulated = nextAcc;
+        continue;
+      }
+      if (Math.abs(nextAcc - targetHalf) <= 1e-6 && i < parts.length - 1) {
+        firstParts.push({ length: len, dir: part.dir });
+        splitDir = part.dir;
+        splitDone = true;
+        accumulated = nextAcc;
+        continue;
+      }
+      if (len >= 2 * MIN_SUBSEGMENT_LENGTH - 1e-9) {
+        let lenA = Math.round((targetHalf - accumulated) * 100) / 100;
+        lenA = Math.max(MIN_SUBSEGMENT_LENGTH, Math.min(len - MIN_SUBSEGMENT_LENGTH, lenA));
+        let lenB = Math.round((len - lenA) * 1e6) / 1e6;
+        if (lenB < MIN_SUBSEGMENT_LENGTH) {
+          lenB = MIN_SUBSEGMENT_LENGTH;
+          lenA = Math.round((len - lenB) * 1e6) / 1e6;
+        }
+        firstParts.push({ length: lenA, dir: part.dir });
+        secondParts.push({ length: lenB, dir: part.dir });
+        splitDir = part.dir;
+        splitDone = true;
+      } else if (firstParts.length > 0) {
+        secondParts.push({ length: len, dir: part.dir });
+        splitDir = part.dir;
+        splitDone = true;
+      } else {
+        firstParts.push({ length: len, dir: part.dir });
+        splitDir = part.dir;
+        splitDone = true;
+      }
+      accumulated = nextAcc;
+    }
+
+    if (!firstParts.length || !secondParts.length) {
+      throw Error('No se pudo dividir el recorrido de ' + target.id);
+    }
+
+    const midNode = suggestedNode(segments);
+    const branchEndNode = suggestedNode([...segments, { startNode: midNode, endNode: midNode }]);
+    const firstId = segmentId(target.startNode, midNode);
+    const secondId = segmentId(midNode, target.endNode);
+    const branchId = segmentId(midNode, branchEndNode);
+
+    const firstPart = withRoute({
+      id: firstId,
+      startNode: target.startNode,
+      endNode: midNode,
+      from: target.from,
+      diameter: Number(target.diameter),
+      material: target.material || 'cobre',
+      accessories: (target.startNode === 'A' && target.from === 'ROOT')
+        ? (target.accessories || []).filter(item => item?.type === 'regulator' && item?.position === 'start').map(item => ({ ...item }))
+        : [],
+      endAccessories: { shutoff: false, diameterTransition: null, teeType: null },
+      tees: 1,
+      valves: 0,
+      device: 'Derivación',
+      applianceConnected: false,
+      deviceType: 'otro',
+      powerKw: 0
+    }, firstParts);
+
+    const targetEnd = target.endAccessories || {};
+    const secondPart = withRoute({
+      ...target,
+      id: secondId,
+      startNode: midNode,
+      endNode: target.endNode,
+      from: firstId,
+      accessories: [],
+      endAccessories: {
+        shutoff: !!targetEnd.shutoff,
+        diameterTransition: targetEnd.diameterTransition ? { ...targetEnd.diameterTransition } : null,
+        teeType: targetEnd.teeType ?? null
+      }
+    }, secondParts);
+
+    const branchDir = branchOptions.dir || (directions[splitDir][0] !== 0 ? '+Z' : '+X');
+    const branchLength = Number(branchOptions.length) > 0 ? Number(branchOptions.length) : 2;
+    const branch = withRoute({
+      id: branchId,
+      startNode: midNode,
+      endNode: branchEndNode,
+      from: firstId,
+      diameter: Number(branchOptions.diameter ?? target.diameter),
+      material: branchOptions.material || target.material || 'cobre',
+      accessories: [],
+      endAccessories: { shutoff: false, diameterTransition: null, teeType: null },
+      tees: 0,
+      valves: 0,
+      device: '',
+      applianceConnected: false,
+      deviceType: 'otro',
+      powerKw: 0
+    }, [{ length: branchLength, dir: branchDir }]);
+
+    const nextSegments = [];
+    for (const item of segments) {
+      if (item.id === target.id) {
+        nextSegments.push(firstPart, secondPart);
+      } else if (item.from === target.id) {
+        nextSegments.push({ ...item, from: secondId });
+      } else {
+        nextSegments.push(item);
+      }
+    }
+    nextSegments.push(branch);
+
+    return { segments: nextSegments, firstPart, secondPart, branch, midNode, splitDir };
+  }
+
   function diameterConflicts(segments) {
     const byId = new Map(segments.map(segment => [segment.id, segment]));
     return segments.flatMap(branch => {
@@ -298,5 +437,5 @@
     if (conflict) throw Error(conflict.message);
   }
 
-  return {directions, MAX_SUBSEGMENTS, MIN_SUBSEGMENT_LENGTH, nodeName, segmentId, segmentForNode, countDepartures, teeCount, resolveNodeTee, subsegmentsOf, routeLength, routeBendCount, nextSubsegmentId, withRoute, withDiameter, createAccessorySlot, sampleRoute, routeAccessorySample, routeStartSample, routeEndSample, validateNetwork, validateDiameterConnections, diameterConflicts, collision, suggestedNode};
+  return {directions, MAX_SUBSEGMENTS, MIN_SUBSEGMENT_LENGTH, nodeName, segmentId, segmentForNode, countDepartures, teeCount, resolveNodeTee, subsegmentsOf, routeLength, routeBendCount, nextSubsegmentId, withRoute, withDiameter, createAccessorySlot, sampleRoute, routeAccessorySample, routeStartSample, routeEndSample, validateNetwork, validateDiameterConnections, diameterConflicts, collision, suggestedNode, splitSegmentForBranch};
 });

@@ -4,7 +4,7 @@
  const {createScene}=view;
  const {cad:cadExport,sheetSvg,pdf:pdfExport}=window.GasPlan3D.exporters;
  const {exportIsoSvg:renderIsoSvg}=sheetSvg;
- const {directions,segmentId:segId,countDepartures,teeCount,validateNetwork,validateDiameterConnections,diameterConflicts,suggestedNode}=network;
+ const {directions,segmentId:segId,countDepartures,teeCount,validateNetwork,validateDiameterConnections,diameterConflicts,suggestedNode,splitSegmentForBranch}=network;
  const {diaOptions,applianceTypes,applianceName,createDefaultProject,normalizeProject,exportProject}=projectApi;
  const {loadDraft,saveDraft}=draft;
  const {simulate,findOptimization,withOptimizedDiameters,demandForAppliance,lowerHeatingValue,pressureStatus}=hydraulics;
@@ -63,19 +63,22 @@
   if(!segment)return countDepartures(data.segments,'A')<1;
   return countDepartures(data.segments,segment.endNode)<(segment.applianceConnected?1:2);
  }
- function segmentsWithFreeExit(){return data.segments.filter(hasFreeExit).map(segment=>segment.id)}
+ function canSplitSegment(segment){return Boolean(segment)&&Number(segment.length)>=2*network.MIN_SUBSEGMENT_LENGTH}
  function updateSegmentList(){
   const el=$('segmentList'),focusedId=el.contains(document.activeElement)?document.activeElement.dataset.segid:null;
   el.innerHTML=data.segments.map(s=>{
    const c=cache.byId[s.id],color='color-'+pressureStatus(c?.loss||0,data.limitPa),active=s.id===selected;
    return `<button class="segment ${active?'active':''}" aria-pressed="${active}" data-segid="${escapeHTML(s.id)}"><span class="seg-num">${escapeHTML(s.startNode)}→${escapeHTML(s.endNode)}</span><span class="seg-main"><span class="seg-name">${escapeHTML(s.id)} <span class="seg-device">· ${escapeHTML(s.device||'Derivación')}</span></span><span class="seg-detail">${format(s.length)} m · Ø ${diaLabel(s.diameter)} · ${format(c?.flow||0,2)} m³/h</span></span><span class="seg-right"><span class="seg-pressure ${color}">${format(c?.loss||0,1)} Pa</span></span></button>`;
   }).join('')||'<p class="note">Agrega un tramo para comenzar.</p>';
-  const parent=data.segments.find(s=>s.id===selected)||null,node=parent?.endNode||'A',full=!hasFreeExit(parent);
+  const parent=data.segments.find(s=>s.id===selected)||null,node=parent?.endNode||'A',free=hasFreeExit(parent),splittable=!free&&canSplitSegment(parent),blocked=!free&&!splittable;
   const addBtn=$('addBtn');
-  addBtn.setAttribute('aria-disabled',String(full));
-  addBtn.classList.toggle('is-muted',full);
-  const freeExits=full?segmentsWithFreeExit().slice(0,2):[];
-  $('connectionHint').innerHTML=`<strong>Nodo ${escapeHTML(node)}</strong><span>${full?(freeExits.length?`Sin salidas libres. Toca otro tramo (ej. ${freeExits.map(escapeHTML).join(', ')}).`:'Sin salidas libres. Selecciona otro tramo.'):'El nuevo tramo se conectará aquí.'}</span>`;
+  addBtn.setAttribute('aria-disabled',String(blocked));
+  addBtn.classList.toggle('is-muted',blocked);
+  $('connectionHint').innerHTML=free
+   ?`<strong>Nodo ${escapeHTML(node)}</strong><span>El nuevo tramo se conectará en el extremo ${escapeHTML(node)}.</span>`
+   :splittable
+    ?`<strong>Derivación en ${escapeHTML(parent.id)}</strong><span>El nodo ${escapeHTML(node)} está completo: «+ Nuevo tramo» insertará una tee intermedia en ${escapeHTML(parent.id)}.</span>`
+    :`<strong>Nodo ${escapeHTML(node)}</strong><span>Sin salidas libres y tramo demasiado corto para derivar. Selecciona otro tramo.</span>`;
   el.querySelectorAll('[data-segid]').forEach(button=>{
    button.addEventListener('click',()=>{
     const id=button.dataset.segid,wasSelected=id===selected;
@@ -217,7 +220,7 @@
    <div class="field wide"><div class="flow-preview"><strong>${data.engineering?.method==='renouard'?'Caudal de cálculo:':'Caudal de demostración:'}</strong> ${format(localDemand(s),3)} m³/h <small>Potencia ÷ ${data.engineering?.method==='renouard'?'PCS':'PCI supuesto'} (${format(pci(),1)} kWh/m³ para ${data.gas}); no incluye simultaneidad ni rendimiento del equipo.</small></div></div>`:
    `<div class="field wide"><p class="route-help">Sin artefacto en este extremo.</p></div>`}</div></fieldset>
    <details class="segment-details"><summary>Conexiones y datos adicionales</summary><div class="node-readout"><strong>${escapeHTML(s.id)} · ${escapeHTML(s.startNode)} → ${escapeHTML(s.endNode)}</strong><small>${s.from==='ROOT'?'Desde la salida común del conjunto':'Vinculado con '+escapeHTML(s.from)} · ${resolvedTee?(resolvedTee.source==='manual'?'Tee manual en ':'Tee automática en ')+escapeHTML(s.endNode):'Sin tee en este extremo'}</small></div>${Number(s.valves)>0?field('Llaves adicionales registradas','valves','number',s.valves,'min="0" max="30" step="1"'):''}</details></div>
-   <div class="editor-actions">${hasFreeExit(s)?`<button class="btn btn-small btn-primary" id="addFromEditorBtn" type="button">+ Nuevo tramo desde ${escapeHTML(s.endNode)}</button>`:''}<button class="btn btn-small btn-danger" id="removeBtn">Eliminar tramo</button><span class="hint">También elimina sus ramales descendientes</span></div>`;
+   <div class="editor-actions">${hasFreeExit(s)?`<button class="btn btn-small btn-primary" id="addFromEditorBtn" type="button">+ Nuevo tramo desde ${escapeHTML(s.endNode)}</button>`:canSplitSegment(s)?`<button class="btn btn-small btn-primary" id="addFromEditorBtn" type="button">+ Derivar tramo en ${escapeHTML(s.id)}</button>`:''}<button class="btn btn-small btn-danger" id="removeBtn">Eliminar tramo</button><span class="hint">También elimina sus ramales descendientes</span></div>`;
     const conflicts=diameterConflicts(data.segments).filter(conflict=>conflict.parentId===s.id||conflict.branchId===s.id);
     if(conflicts.length){
      const warning=document.createElement('p');warning.className='inline-note color-red';
@@ -273,12 +276,7 @@
    }
    const origin=data.segments.find(s=>s.id===selected)||null;
    const start=origin?.endNode||'A';
-   if(!hasFreeExit(origin)){
-    const available=segmentsWithFreeExit().slice(0,3);
-    toast(available.length?'El nodo '+start+' está completo. Selecciona otro tramo (ej. '+available.join(', ')+')':'El nodo '+start+' ya tiene todas sus salidas; selecciona otro extremo');
-    if(isCompactMobile()){setMobileTab('tramos');$('connectionHint')?.scrollIntoView?.({behavior:'smooth',block:'nearest'})}
-    return;
-   }
+   if(hasFreeExit(origin)){
    const end=suggestedNode(data.segments),id=segId(start,end);
    // Proponer la continuación recta para la primera salida, y una rama perpendicular para la segunda.
    const dirs=origin?(countDepartures(data.segments,start)===0?[origin.dir,...Object.keys(directions)]:['+Z','-Z','+X','-X','+Y','-Y']):['+X','+Z','-X','-Z','+Y','-Y'];
@@ -287,7 +285,27 @@
       try{validateRouteChange([...data.segments,item])}catch{continue}
       data.segments.push(item);selected=id;selectedSubsegmentId=null;refresh();setPage('modelo');if(isCompactMobile())setMobileTab('editar');$('ed-diameter').focus();toast('Tramo '+id+' conectado al nodo '+start);return;
    }
-   toast('No se encontró espacio libre desde '+start+'; modifica la geometría de la red');
+    toast('No se encontró espacio libre desde '+start+'; modifica la geometría de la red');
+    return;
+   }
+   if(!canSplitSegment(origin)){
+    toast('El tramo '+origin.id+' es demasiado corto (mínimo 0,02 m) para insertar una tee intermedia');
+    return;
+   }
+   const splitBaseDir=origin.dir||'+X';
+   const preferredDirs=directions[splitBaseDir]?.[0]!==0?['+Z','-Z','+Y','-Y','+X','-X']:directions[splitBaseDir]?.[2]!==0?['+X','-X','+Y','-Y','+Z','-Z']:['+Z','-Z','+X','-X','+Y','-Y'];
+   for(const dir of preferredDirs)for(const length of [3,2,1.5,1,0.5,4]){
+    let split;
+    try{
+     split=splitSegmentForBranch(data.segments,origin.id,{dir,length});
+     validateRouteChange(split.segments);
+    }catch{continue}
+    data.segments=split.segments;selected=split.branch.id;selectedSubsegmentId=null;
+    refresh();setPage('modelo');if(isCompactMobile())setMobileTab('editar');$('ed-diameter').focus();
+    toast('Derivación creada en '+origin.id+' (nodo '+split.midNode+'): nuevo tramo '+split.branch.id);
+    return;
+   }
+   toast('No se encontró espacio libre para derivar desde '+origin.id+'; ajusta longitudes o dirección');
  }
  function updateAnalysis(){let result=cache,eng=result.engineering||{},isRenouard=eng.method==='renouard';
    const basis=$('calcBasis');

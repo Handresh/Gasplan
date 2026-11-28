@@ -65,12 +65,19 @@
     <header class="top">
       <div class="top-heading"><span class="mobile-brand">GasPlan 3D</span><h1 id="pageTitle">Red de gas</h1><p class="project-name" id="projectName">Instalación demostrativa</p></div>
       <div class="project-actions">
-        <div class="top-actions"><button class="btn btn-quiet" id="installAppBtn" type="button" hidden>Instalar app</button><button class="btn btn-quiet" id="undoBtn" type="button" title="Deshacer (Ctrl+Z)" disabled>Deshacer</button><button class="btn btn-quiet" id="redoBtn" type="button" title="Rehacer (Ctrl+Y)" disabled>Rehacer</button><button class="btn btn-quiet" id="restartBtn" title="Restablecer proyecto inicial">Restablecer ejemplo</button><button class="btn" id="importBtn">Abrir proyecto</button><button class="btn btn-primary" id="exportBtn">Guardar JSON</button><input type="file" id="fileInput" accept=".json,application/json" hidden></div>
-        <div class="project-meta">
-          <span class="hint draft-status" id="draftStatus" role="status">Guardado automático local</span>
-          <span class="hint network-status" id="networkStatus" role="status"></span>
-          <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" hidden><span class="theme-indicator" aria-hidden="true"></span>Modo oscuro</button>
-        </div>
+        <div class="quick-history"><button class="btn btn-quiet" id="undoBtn" type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled><span class="btn-icon" aria-hidden="true">↶</span><span class="btn-label">Deshacer</span></button><button class="btn btn-quiet" id="redoBtn" type="button" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled><span class="btn-icon" aria-hidden="true">↷</span><span class="btn-label">Rehacer</span></button></div>
+        <details class="mobile-actions-menu" id="mobileActionsMenu" open>
+          <summary class="btn btn-small mobile-menu-trigger" aria-label="Más acciones">Menú ▾</summary>
+          <div class="mobile-menu-panel">
+            <div class="top-actions"><button class="btn btn-quiet" id="installAppBtn" type="button" hidden>Instalar app</button><button class="btn btn-quiet" id="restartBtn" title="Restablecer proyecto inicial">Restablecer ejemplo</button><button class="btn" id="importBtn">Abrir proyecto</button><button class="btn btn-primary" id="exportBtn">Guardar JSON</button></div>
+            <div class="project-meta">
+              <span class="hint draft-status" id="draftStatus" role="status">Guardado automático local</span>
+              <span class="hint network-status" id="networkStatus" role="status"></span>
+              <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" hidden><span class="theme-indicator" aria-hidden="true"></span>Modo oscuro</button>
+            </div>
+          </div>
+        </details>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
       </div>
     </header>
     <section class="stats" id="stats">
@@ -80,7 +87,7 @@
       <div class="stat"><div class="statlabel">Evaluación orientativa</div><div class="statvalue" id="metricResult">—</div><div class="statfoot" id="metricResultFoot">—</div></div>
     </section>
     <div id="page-modelo">
-      <div class="workspace">
+      <div class="workspace" id="modeloWorkspace" data-mobile-tab="tramos">
         <section class="panel model-panel" aria-labelledby="viewerTitle">
           <div class="panel-head">
             <h2 class="panel-title" id="viewerTitle">Visor de la red</h2>
@@ -98,11 +105,16 @@
             <details class="viewer-help"><summary>Controles del visor</summary><p class="hint" id="viewerHelp">Arrastra con un dedo para girar, pellizca o arrastra con dos dedos para acercar y desplazar, y toca una tubería para editarla. Doble clic o doble toque fija el centro de giro.</p></details>
           </div>
         </section>
-        <div class="stack network-tools">
-          <section class="panel" aria-labelledby="segmentListTitle"><div class="panel-head"><h2 class="panel-title" id="segmentListTitle">Tramos</h2><button class="btn btn-small btn-primary" id="addBtn">+ Nuevo tramo</button></div><div id="connectionHint" class="connection-hint"></div><div class="segment-list" id="segmentList"></div></section>
-          <section class="panel" aria-labelledby="editorTitle"><div class="panel-head"><h2 class="panel-title" id="editorTitle">Propiedades del tramo</h2><span class="selection-tag" id="selectionTitle">Sin selección</span></div><div class="muted-section" id="editor"></div></section>
+        <div class="mobile-subtabs" id="mobileWorkspaceTabs" role="tablist" aria-label="Herramientas de la red">
+          <button class="subtab active" type="button" role="tab" data-mobile-tab="tramos" aria-selected="true">Tramos</button>
+          <button class="subtab" type="button" role="tab" id="mobileEditTab" data-mobile-tab="editar" aria-selected="false">Editar · T-AB</button>
+          <button class="subtab" type="button" role="tab" data-mobile-tab="mas" aria-selected="false">Más</button>
         </div>
-        <div class="stack model-tools">
+        <div class="stack network-tools">
+          <section class="panel" data-mobile-pane="tramos" aria-labelledby="segmentListTitle"><div class="panel-head"><h2 class="panel-title" id="segmentListTitle">Tramos</h2><button class="btn btn-small btn-primary" id="addBtn">+ Nuevo tramo</button></div><div id="connectionHint" class="connection-hint"></div><div class="segment-list" id="segmentList"></div></section>
+          <section class="panel" data-mobile-pane="editar" aria-labelledby="editorTitle"><div class="panel-head"><h2 class="panel-title" id="editorTitle">Propiedades del tramo</h2><span class="selection-tag" id="selectionTitle">Sin selección</span></div><div class="muted-section" id="editor"></div></section>
+        </div>
+        <div class="stack model-tools" data-mobile-pane="mas">
           <details class="panel tool-panel"><summary class="panel-head"><h2 class="panel-title">Abastecimiento</h2><span class="hint" id="sourceSummary"></span></summary><div id="sourceAssemblyEditor" class="muted-section"></div></details>
           <details class="panel tool-panel"><summary class="panel-head"><h2 class="panel-title">Plano isométrico A2</h2><span class="hint">PDF, DXF y SVG</span></summary>
            <div class="plan-export muted-section">
@@ -119,7 +131,7 @@
           </details>
           <details class="panel tool-panel"><summary class="panel-head"><h2 class="panel-title">Resumen de accesorios</h2><span class="hint">Por diámetro</span></summary><div id="fittingsSummary" class="muted-section" aria-live="polite"></div></details>
         </div>
-        <details class="panel tool-panel simulation-panel"><summary class="panel-head"><h2 class="panel-title">Parámetros de simulación</h2></summary><div class="config-bar">
+        <details class="panel tool-panel simulation-panel" data-mobile-pane="mas"><summary class="panel-head"><h2 class="panel-title">Parámetros de simulación</h2></summary><div class="config-bar">
           <div class="field"><label for="calcMethod">Método de cálculo</label><select id="calcMethod"><option value="demo">Demo (Darcy-Weisbach legado)</option><option value="renouard">Ingeniería · Renouard (DI real)</option></select></div>
           <div class="field"><label for="gasType">Tipo de gas</label><select id="gasType"><option value="GLP">Gas licuado (GLP)</option><option value="GN">Gas natural (GN)</option></select></div>
           <div class="field"><label for="supplyPressure">Presión de entrada (kPa)</label><input id="supplyPressure" type="number" inputmode="decimal" min="0.1" max="500" step="0.1"></div>

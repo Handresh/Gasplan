@@ -70,7 +70,11 @@
   $('addBtn').disabled=full;
   $('connectionHint').innerHTML=`<strong>Nodo ${escapeHTML(node)}</strong><span>${full?'Sin salidas libres. Selecciona otro tramo.':'El nuevo tramo se conectará aquí.'}</span>`;
   el.querySelectorAll('[data-segid]').forEach(button=>{
-   button.addEventListener('click',()=>selectSegment(button.dataset.segid));
+   button.addEventListener('click',()=>{
+    const id=button.dataset.segid,wasSelected=id===selected;
+    selectSegment(id);
+    if(isCompactMobile()&&wasSelected)setMobileTab('editar');
+   });
    if(button.dataset.segid===focusedId)button.focus({preventScroll:true});
   });
  }
@@ -243,16 +247,17 @@
     data.segments=data.segments.filter(x=>!remove.has(x.id));selected=data.segments[0]?.id||null;selectedSubsegmentId=null;renderEditor();refresh();toast(remove.size>1?'Tramo y ramales asociados eliminados':'Tramo eliminado');
    });
  }
- function selectSegment(id,subsegmentId=null){if(!data.segments.some(s=>s.id===id))return;selected=id;selectedSubsegmentId=subsegmentId;renderEditor();updateSegmentList();drawScene()}
+ function selectSegment(id,subsegmentId=null){if(!data.segments.some(s=>s.id===id))return;selected=id;selectedSubsegmentId=subsegmentId;renderEditor();updateSegmentList();syncMobileTabLabel();drawScene()}
  function updateFittingsSummary(){
   const summary=fittings.summarize(data),target=$('fittingsSummary');
   const teeSpecNote=summary.byTeeType?.length?`<p class="route-help">Tees por especificación: ${summary.byTeeType.map(item=>`${item.count} × ${escapeHTML(item.label)}`).join(' · ')}</p>`:'';
   target.innerHTML=`<div class="tablewrap"><table class="data-table fittings-table"><thead><tr><th>Diámetro</th><th>Codos</th><th>Llaves</th><th>Terminales So/He</th><th data-tee-count>Tees</th></tr></thead><tbody>${summary.byDiameter.map(item=>`<tr><td>Ø ${diaLabel(item.diameter)}</td><td>${item.elbows}</td><td>${item.shutoffs}</td><td>${item.terminals}</td><td>${item.tees}</td></tr>`).join('')||'<tr><td colspan="5">No hay accesorios contabilizados.</td></tr>'}</tbody><tfoot><tr><th>Total</th><th>${summary.totals.elbows}</th><th>${summary.totals.shutoffs}</th><th>${summary.totals.terminals}</th><th>${summary.totals.tees}</th></tr></tfoot></table></div><p class="route-help">Codos por cambios de dirección (auto), incluidos los cambios entre tramos. Un terminal So/He por cada llave de paso, del mismo diámetro.</p>${summary.sourceDiameter?`<p class="route-help">El conjunto de abastecimiento se contabiliza con Ø ${diaLabel(summary.sourceDiameter)}, el diámetro del primer tramo.</p>`:''}${teeSpecNote}<p class="route-help">Las tees So/So/So incluyen las derivaciones automáticas de la red y las seleccionadas manualmente, agrupadas por diámetro de entrada sin duplicar.</p>`;
  }
- function refresh(editor=true){renderSourceAssembly();updateStats();updateSegmentList();if(editor)renderEditor();updateFittingsSummary();optimization=findOptimization(data);updateAnalysis();updateVent();syncSourceCylinderButton();drawScene();persistDraft();recordHistory()}
+ function refresh(editor=true){renderSourceAssembly();updateStats();updateSegmentList();if(editor)renderEditor();syncMobileTabLabel();updateFittingsSummary();optimization=findOptimization(data);updateAnalysis();updateVent();syncSourceCylinderButton();drawScene();persistDraft();recordHistory()}
  function addSegment(){
    if(data.sourceAssembly.cylinderCount<1){
     toast('Indica primero cuántos cilindros de 45 kg tendrá el conjunto');
+    if(isCompactMobile())setMobileTab('mas');
     const count=$('sourceCylinderCount');
     count.closest('details').open=true;
     count.focus();
@@ -267,7 +272,7 @@
    for(const dir of [...new Set(dirs)])for(const length of [3,2,4,1.5,5]){
       const item={id,startNode:start,endNode:end,from:origin?.id||'ROOT',length,subsegments:[{id:'P1',length,dir}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:origin?.endAccessories?.diameterTransition?.toDiameter||origin?.diameter||9.525,dir,material:'cobre',elbows:0,tees:0,valves:0,device:'',applianceConnected:false,deviceType:'otro',powerKw:0};
       try{validateRouteChange([...data.segments,item])}catch{continue}
-      data.segments.push(item);selected=id;selectedSubsegmentId=null;refresh();setPage('modelo');$('ed-diameter').focus();toast('Tramo '+id+' conectado al nodo '+start);return;
+      data.segments.push(item);selected=id;selectedSubsegmentId=null;refresh();setPage('modelo');if(isCompactMobile())setMobileTab('editar');$('ed-diameter').focus();toast('Tramo '+id+' conectado al nodo '+start);return;
    }
    toast('No se encontró espacio libre desde '+start+'; modifica la geometría de la red');
  }
@@ -346,7 +351,30 @@
   if(p==='modelo')requestAnimationFrame(drawScene);
   window.scrollTo({top:0,behavior:'instant'});
  }
- const scene=createScene({getProject:()=>data,getSimulation:()=>cache,getSelected:()=>selected,getSelectedSubsegment:()=>selectedSubsegmentId,getPage:()=>page,onSelect:selectSegment,pressureStatus,applianceName,diaLabel});
+ const mobileQuery=window.matchMedia?.('(max-width: 760px)');
+ const isCompactMobile=()=>Boolean(mobileQuery?.matches);
+ const actionsMenu=$('mobileActionsMenu'),modeloWorkspace=$('modeloWorkspace'),mobileTabs=$('mobileWorkspaceTabs');
+ let mobileTab='tramos';
+ function syncActionsMenuForViewport(){if(actionsMenu)actionsMenu.open=!isCompactMobile()}
+ function syncMobileTabLabel(){const editTab=$('mobileEditTab');if(editTab)editTab.textContent=selected?'Editar · '+selected:'Editar'}
+ function setMobileTab(tab){
+  mobileTab=['tramos','editar','mas'].includes(tab)?tab:'tramos';
+  if(modeloWorkspace)modeloWorkspace.dataset.mobileTab=mobileTab;
+  mobileTabs?.querySelectorAll('[data-mobile-tab]').forEach(button=>{
+   const active=button.dataset.mobileTab===mobileTab;
+   button.classList.toggle('active',active);
+   button.setAttribute('aria-selected',String(active));
+  });
+ }
+ mobileTabs?.querySelectorAll('[data-mobile-tab]').forEach(button=>button.addEventListener('click',()=>setMobileTab(button.dataset.mobileTab)));
+ if(actionsMenu){
+  syncActionsMenuForViewport();
+  mobileQuery?.addEventListener?.('change',syncActionsMenuForViewport);
+  actionsMenu.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{if(isCompactMobile())actionsMenu.open=false}));
+  document.addEventListener('click',e=>{if(isCompactMobile()&&actionsMenu.open&&!actionsMenu.contains(e.target))actionsMenu.open=false});
+ }
+ function handleSceneSelect(id,subsegmentId=null){selectSegment(id,subsegmentId);if(isCompactMobile())setMobileTab('editar')}
+ const scene=createScene({getProject:()=>data,getSimulation:()=>cache,getSelected:()=>selected,getSelectedSubsegment:()=>selectedSubsegmentId,getPage:()=>page,onSelect:handleSceneSelect,pressureStatus,applianceName,diaLabel});
  const {drawScene}=scene;
  function syncSourceCylinderButton(){const button=$('toggleSourceCylinders');if(!button)return;const visible=scene.areSourceCylindersVisible(),hasCylinders=Number(data.sourceAssembly?.cylinderCount)>0;button.hidden=!hasCylinders;button.textContent=visible?'Ocultar cilindros':'Mostrar cilindros';button.setAttribute('aria-pressed',String(visible));button.title=visible?'Ocultar cilindros de gas en el visor 3D':'Mostrar cilindros de gas en el visor 3D'}
  $('toggleSourceCylinders').onclick=()=>{scene.setSourceCylindersVisible(!scene.areSourceCylindersVisible());syncSourceCylinderButton()};

@@ -354,6 +354,7 @@
  labelsButton.onclick=()=>{
   modelLabelsVisible=!modelLabelsVisible;
   labelsButton.textContent=modelLabelsVisible?'Ocultar etiquetas':'Mostrar etiquetas';
+  labelsButton.setAttribute?.('aria-pressed',String(modelLabelsVisible));
   drawScene();
  };
 

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'gasplan3d-v0.3.8-944e267f';
+const CACHE_NAME = 'gasplan3d-v0.3.8-beb60e17';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

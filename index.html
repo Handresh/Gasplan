@@ -67,7 +67,7 @@
       <div class="project-actions">
         <div class="quick-history"><button class="btn btn-quiet" id="undoBtn" type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled><span class="btn-icon" aria-hidden="true">↶</span><span class="btn-label">Deshacer</span></button><button class="btn btn-quiet" id="redoBtn" type="button" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled><span class="btn-icon" aria-hidden="true">↷</span><span class="btn-label">Rehacer</span></button></div>
         <details class="mobile-actions-menu" id="mobileActionsMenu" open>
-          <summary class="btn btn-small mobile-menu-trigger" aria-label="Más acciones">Menú ▾</summary>
+          <summary class="btn btn-small mobile-menu-trigger" aria-label="Menú de acciones">☰ Menú</summary>
           <div class="mobile-menu-panel">
             <div class="top-actions"><button class="btn btn-quiet" id="installAppBtn" type="button" hidden>Instalar app</button><button class="btn btn-quiet" id="restartBtn" title="Restablecer proyecto inicial">Restablecer ejemplo</button><button class="btn" id="importBtn">Abrir proyecto</button><button class="btn btn-primary" id="exportBtn">Guardar JSON</button></div>
             <div class="project-meta">
@@ -92,10 +92,10 @@
           <div class="panel-head">
             <h2 class="panel-title" id="viewerTitle">Visor de la red</h2>
             <div class="viewer-actions">
-              <button class="btn btn-small" id="toggleModelLabels" type="button" aria-controls="scene">Ocultar etiquetas</button>
+              <button class="btn btn-small" id="toggleModelLabels" type="button" aria-controls="scene" aria-pressed="true" title="Mostrar u ocultar etiquetas en el visor 3D">Ocultar etiquetas</button>
               <button class="btn btn-small" id="toggleSourceCylinders" type="button" aria-pressed="true">Ocultar cilindros</button>
-              <button class="btn btn-small" id="resetCamera" type="button">Restablecer vista</button>
-              <button class="btn btn-small" id="toggleViewerExpand" type="button" aria-pressed="false">Expandir</button>
+              <button class="btn btn-small" id="resetCamera" type="button" title="Restablecer vista">Restablecer vista</button>
+              <button class="btn btn-small" id="toggleViewerExpand" type="button" aria-pressed="false" title="Expandir visor a pantalla completa">Expandir</button>
             </div>
           </div>
           <div class="viewer"><canvas id="scene" aria-label="Modelo tridimensional interactivo de tuberías" aria-describedby="viewerHelp"></canvas><div class="viewer-tools"><button class="view-btn" id="zoomIn" aria-label="Acercar" title="Acercar">+</button><button class="view-btn" id="zoomOut" aria-label="Alejar" title="Alejar">−</button></div></div>

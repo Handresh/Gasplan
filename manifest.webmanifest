@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "GasPlan 3D · Levantamiento de Redes de Gas",
+  "short_name": "GasPlan 3D",
+  "description": "Levantamiento de redes de gas 3D, simulación orientativa (Demo y Renouard) y planos A2 en PDF, SVG y DXF con soporte offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "es-CL",
+  "background_color": "#f4f6f5",
+  "theme_color": "#14634d",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./src/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./src/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./src/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./src/assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

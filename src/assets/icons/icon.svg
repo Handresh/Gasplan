@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="GasPlan 3D">
+  <rect width="512" height="512" rx="112" fill="#14634d"/>
+  <g fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 102 396 184v150L256 416 116 334V184L256 102Zm0 164 140-82M256 266 116 184M256 266v150"/>
+  </g>
+</svg>

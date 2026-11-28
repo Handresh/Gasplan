@@ -59,16 +59,23 @@
   r.textContent=cache.badCount?'Revisar':cache.velocityAlerts?.length?'Revisar vel.':!cache.terminals.length?'Sin datos':status==='orange'?'Cerca del límite':'Dentro';
   $('metricResultFoot').textContent=pressureIncidents(cache)||(cache.terminals.length?cache.terminals.length+' puntos dentro del límite':'Sin artefactos con potencia ingresada');
  }
+ function hasFreeExit(segment){
+  if(!segment)return countDepartures(data.segments,'A')<1;
+  return countDepartures(data.segments,segment.endNode)<(segment.applianceConnected?1:2);
+ }
+ function segmentsWithFreeExit(){return data.segments.filter(hasFreeExit).map(segment=>segment.id)}
  function updateSegmentList(){
   const el=$('segmentList'),focusedId=el.contains(document.activeElement)?document.activeElement.dataset.segid:null;
   el.innerHTML=data.segments.map(s=>{
    const c=cache.byId[s.id],color='color-'+pressureStatus(c?.loss||0,data.limitPa),active=s.id===selected;
    return `<button class="segment ${active?'active':''}" aria-pressed="${active}" data-segid="${escapeHTML(s.id)}"><span class="seg-num">${escapeHTML(s.startNode)}→${escapeHTML(s.endNode)}</span><span class="seg-main"><span class="seg-name">${escapeHTML(s.id)} <span class="seg-device">· ${escapeHTML(s.device||'Derivación')}</span></span><span class="seg-detail">${format(s.length)} m · Ø ${diaLabel(s.diameter)} · ${format(c?.flow||0,2)} m³/h</span></span><span class="seg-right"><span class="seg-pressure ${color}">${format(c?.loss||0,1)} Pa</span></span></button>`;
   }).join('')||'<p class="note">Agrega un tramo para comenzar.</p>';
-  const parent=data.segments.find(s=>s.id===selected),node=parent?.endNode||'A',departures=countDepartures(data.segments,node);
-  const full=departures>=(parent?(parent.applianceConnected?1:2):1);
-  $('addBtn').disabled=full;
-  $('connectionHint').innerHTML=`<strong>Nodo ${escapeHTML(node)}</strong><span>${full?'Sin salidas libres. Selecciona otro tramo.':'El nuevo tramo se conectará aquí.'}</span>`;
+  const parent=data.segments.find(s=>s.id===selected)||null,node=parent?.endNode||'A',full=!hasFreeExit(parent);
+  const addBtn=$('addBtn');
+  addBtn.setAttribute('aria-disabled',String(full));
+  addBtn.classList.toggle('is-muted',full);
+  const freeExits=full?segmentsWithFreeExit().slice(0,2):[];
+  $('connectionHint').innerHTML=`<strong>Nodo ${escapeHTML(node)}</strong><span>${full?(freeExits.length?`Sin salidas libres. Toca otro tramo (ej. ${freeExits.map(escapeHTML).join(', ')}).`:'Sin salidas libres. Selecciona otro tramo.'):'El nuevo tramo se conectará aquí.'}</span>`;
   el.querySelectorAll('[data-segid]').forEach(button=>{
    button.addEventListener('click',()=>{
     const id=button.dataset.segid,wasSelected=id===selected;
@@ -210,7 +217,7 @@
    <div class="field wide"><div class="flow-preview"><strong>${data.engineering?.method==='renouard'?'Caudal de cálculo:':'Caudal de demostración:'}</strong> ${format(localDemand(s),3)} m³/h <small>Potencia ÷ ${data.engineering?.method==='renouard'?'PCS':'PCI supuesto'} (${format(pci(),1)} kWh/m³ para ${data.gas}); no incluye simultaneidad ni rendimiento del equipo.</small></div></div>`:
    `<div class="field wide"><p class="route-help">Sin artefacto en este extremo.</p></div>`}</div></fieldset>
    <details class="segment-details"><summary>Conexiones y datos adicionales</summary><div class="node-readout"><strong>${escapeHTML(s.id)} · ${escapeHTML(s.startNode)} → ${escapeHTML(s.endNode)}</strong><small>${s.from==='ROOT'?'Desde la salida común del conjunto':'Vinculado con '+escapeHTML(s.from)} · ${resolvedTee?(resolvedTee.source==='manual'?'Tee manual en ':'Tee automática en ')+escapeHTML(s.endNode):'Sin tee en este extremo'}</small></div>${Number(s.valves)>0?field('Llaves adicionales registradas','valves','number',s.valves,'min="0" max="30" step="1"'):''}</details></div>
-   <div class="editor-actions"><button class="btn btn-small btn-danger" id="removeBtn">Eliminar tramo</button><span class="hint">También elimina sus ramales descendientes</span></div>`;
+   <div class="editor-actions">${hasFreeExit(s)?`<button class="btn btn-small btn-primary" id="addFromEditorBtn" type="button">+ Nuevo tramo desde ${escapeHTML(s.endNode)}</button>`:''}<button class="btn btn-small btn-danger" id="removeBtn">Eliminar tramo</button><span class="hint">También elimina sus ramales descendientes</span></div>`;
     const conflicts=diameterConflicts(data.segments).filter(conflict=>conflict.parentId===s.id||conflict.branchId===s.id);
     if(conflicts.length){
      const warning=document.createElement('p');warning.className='inline-note color-red';
@@ -239,6 +246,7 @@
     refresh();
     if((key==='deviceType'||key==='applianceConnected')&&s.applianceConnected){$('ed-powerKw')?.focus();$('ed-powerKw')?.select()}
    }));
+   $('addFromEditorBtn')?.addEventListener('click',addSegment);
    $('removeBtn').addEventListener('click',()=>{
     const remove=new Set([selected]);let changed=true;
     while(changed){changed=false;for(const x of data.segments){if(remove.has(x.from)&&!remove.has(x.id)){remove.add(x.id);changed=true}}}
@@ -264,8 +272,13 @@
     return;
    }
    const origin=data.segments.find(s=>s.id===selected)||null;
-   const start=origin?.endNode||'A';const limit=origin?(origin.applianceConnected?1:2):1;
-   if(countDepartures(data.segments,start)>=limit){toast('El nodo '+start+' ya tiene todas sus salidas; selecciona otro extremo');return}
+   const start=origin?.endNode||'A';
+   if(!hasFreeExit(origin)){
+    const available=segmentsWithFreeExit().slice(0,3);
+    toast(available.length?'El nodo '+start+' está completo. Selecciona otro tramo (ej. '+available.join(', ')+')':'El nodo '+start+' ya tiene todas sus salidas; selecciona otro extremo');
+    if(isCompactMobile()){setMobileTab('tramos');$('connectionHint')?.scrollIntoView?.({behavior:'smooth',block:'nearest'})}
+    return;
+   }
    const end=suggestedNode(data.segments),id=segId(start,end);
    // Proponer la continuación recta para la primera salida, y una rama perpendicular para la segunda.
    const dirs=origin?(countDepartures(data.segments,start)===0?[origin.dir,...Object.keys(directions)]:['+Z','-Z','+X','-X','+Y','-Y']):['+X','+Z','-X','-Z','+Y','-Y'];

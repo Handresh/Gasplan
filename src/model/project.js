@@ -112,6 +112,19 @@
     ]
   });
 
+  const createBlankProject = (name = 'Nuevo proyecto') => {
+    const cleanName = String(name || 'Nuevo proyecto').trim().slice(0, 80) || 'Nuevo proyecto';
+    return {
+      name:cleanName,
+      sheet:{address:'',owner:'',installer:'',license:'',code:'GP-ISO-001'},
+      gas:'GLP', supplyKpa:2.8, limitPa:150,
+      engineering:defaultEngineering(),
+      sourceAssembly:sourceAssemblyApi.createDefault(2),
+      vent:{name:'Recinto principal',applianceCategory:'manual',length:3,width:3,height:2.4,sectors:[{id:'S1',name:'Sector 1',length:3,width:3,height:2.4}],power:0,high:0,low:0,refHigh:150,refLow:150},
+      segments:[]
+    };
+  };
+
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   function finiteField(source, key, fallback, min, max) {
     const raw = source[key] ?? fallback;
@@ -276,5 +289,5 @@
     return JSON.stringify(normalized, null, 2);
   }
 
-  return {FORMAT, VERSION, MAX_VENT_SECTORS, diaOptions, teeTypes:fittingCatalog.teeTypes, applianceTypes, applianceName, inferApplianceType, defaultEngineering, ventTotals, createDefaultProject, normalizeProject, exportProject};
+  return {FORMAT, VERSION, MAX_VENT_SECTORS, diaOptions, teeTypes:fittingCatalog.teeTypes, applianceTypes, applianceName, inferApplianceType, defaultEngineering, ventTotals, createDefaultProject, createBlankProject, normalizeProject, exportProject};
 });

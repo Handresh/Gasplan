@@ -5,8 +5,8 @@
  const {cad:cadExport,sheetSvg,pdf:pdfExport}=window.GasPlan3D.exporters;
  const {exportIsoSvg:renderIsoSvg}=sheetSvg;
  const {directions,segmentId:segId,countDepartures,teeCount,validateNetwork,validateDiameterConnections,diameterConflicts,suggestedNode,splitSegmentForBranch}=network;
- const {diaOptions,applianceTypes,applianceName,createDefaultProject,normalizeProject,exportProject,ventTotals,MAX_VENT_SECTORS}=projectApi;
- const {loadDraft,saveDraft}=draft;
+ const {diaOptions,applianceTypes,applianceName,createDefaultProject,createBlankProject,normalizeProject,exportProject,ventTotals,MAX_VENT_SECTORS}=projectApi;
+ const {loadDraft,saveDraft,listProjects,loadSavedProject,saveProjectEntry,deleteProjectEntry,getActiveProjectId,setActiveProjectId}=draft;
  const {simulate,findOptimization,withOptimizedDiameters,demandForAppliance,lowerHeatingValue,pressureStatus}=hydraulics;
  const {regulatorCountForCylinders}=sourceAssemblyApi;
  const directionNames={'+X':'Derecha (+X)','-X':'Izquierda (−X)','+Z':'Fondo (+Z)','-Z':'Frente (−Z)','+Y':'Sube (+Y)','-Y':'Baja (−Y)'};
@@ -14,8 +14,19 @@
  const localDemand=s=>demandForAppliance(s,data.gas,data);
  const pci=()=>lowerHeatingValue(data.gas,data);
  const defaults=createDefaultProject;
- let data=defaults(), recoveredDraft=false, initializing=true, restoringHistory=false, selected='T-AB', selectedSubsegmentId=null, page='modelo', cache={}, optimization=null;
- try{const saved=loadDraft();if(saved){data=saved.project;recoveredDraft=true}}catch(error){console.warn('No se pudo recuperar el borrador local:',error.message);const status=$('draftStatus');if(status)status.textContent='Borrador local inválido; abre una copia JSON'}
+ let data=defaults(), activeProjectId=null, recoveredDraft=false, initializing=true, restoringHistory=false, selected='T-AB', selectedSubsegmentId=null, page='modelo', cache={}, optimization=null;
+ try{
+  activeProjectId=getActiveProjectId();
+  const saved=loadDraft();
+  if(saved){
+   data=saved.project;recoveredDraft=true;
+   if(activeProjectId&&!loadSavedProject(activeProjectId)){activeProjectId=null;setActiveProjectId(null)}
+  }else if(activeProjectId){
+   const entry=loadSavedProject(activeProjectId);
+   if(entry){data=entry.project;recoveredDraft=true}
+   else{activeProjectId=null;setActiveProjectId(null)}
+  }
+ }catch(error){console.warn('No se pudo recuperar el borrador local:',error.message);const status=$('draftStatus');if(status)status.textContent='Borrador local inválido; abre una copia JSON'}
  selected=diameterConflicts(data.segments)[0]?.parentId??data.segments[0]?.id??null;
  const snapshotState=()=>({project:{...data,format:projectApi.FORMAT},selected,selectedSubsegmentId});
  const history=historyApi.createHistory(snapshotState());
@@ -508,7 +519,133 @@
  $('exportSvgBtn').onclick=downloadIsoSvg;
  $('exportPdfBtn').onclick=downloadIsoPdf;
 
- $('addBtn').onclick=addSegment;$('applyOptimizer').onclick=applyOptimization;$('restartBtn').onclick=()=>{if(!confirm('¿Restablecer el ejemplo? Se perderán los cambios que no hayas guardado en JSON.'))return;data=defaults();selected='T-AB';selectedSubsegmentId=null;scene.resetCamera(false);syncSettings();initVentFields();refresh();setPage('modelo');toast('Ejemplo restaurado')};document.querySelectorAll('.navbtn[data-page]').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+ function formatSavedDate(iso){
+  if(!iso)return '';
+  const date=new Date(iso);
+  if(Number.isNaN(date.getTime()))return '';
+  return date.toLocaleString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ }
+ function closeProjectsModal(){$('projectsModal')?.classList.add('hide')}
+ function loadProjectIntoWorkspace(nextProject,{projectId=null,resetView=true,message=''}={}){
+  const restored=normalizeProject({...nextProject,format:projectApi.FORMAT});
+  data=restored;
+  activeProjectId=projectId||null;
+  setActiveProjectId(activeProjectId);
+  selected=diameterConflicts(data.segments)[0]?.parentId??data.segments[0]?.id??null;
+  selectedSubsegmentId=null;
+  if(resetView)scene.resetCamera(false);
+  syncSettings();initVentFields();refresh();
+  history.reset(snapshotState());syncHistoryButtons();
+  setPage('modelo');
+  if(isCompactMobile())setMobileTab('tramos');
+  if(message)toast(message);
+ }
+ function renderProjectsList(){
+  const list=$('savedProjectsList'),subtitle=$('projectsModalSubtitle');
+  if(!list)return;
+  let items=[];
+  try{items=listProjects()}catch(error){
+   list.innerHTML=`<div class="saved-projects-empty"><strong>No se pudieron leer los proyectos guardados</strong><span>${escapeHTML(error.message)}</span></div>`;
+   return;
+  }
+  if(subtitle){
+   subtitle.textContent=items.length
+    ?`${items.length} ${items.length===1?'proyecto guardado':'proyectos guardados'} por separado en este dispositivo.`
+    :'Cada proyecto se guarda por separado en este dispositivo.';
+  }
+  if(!items.length){
+   list.innerHTML='<div class="saved-projects-empty"><strong>No hay proyectos guardados todavía</strong><span>Pulsa «Guardar proyecto» para guardar el trabajo actual en esta lista, o importa un archivo JSON.</span></div>';
+   return;
+  }
+  list.innerHTML=items.map(entry=>{
+   const isCurrent=entry.id===activeProjectId;
+   const details=[
+    entry.address||null,
+    entry.gas,
+    entry.segmentCount+' '+(entry.segmentCount===1?'tramo':'tramos'),
+    entry.powerKw>0?format(entry.powerKw,1)+' kW':null,
+    formatSavedDate(entry.updatedAt)
+   ].filter(Boolean).join(' · ');
+   return `<div class="saved-project-card ${isCurrent?'is-active':''}" data-project-id="${escapeHTML(entry.id)}">
+     <div class="saved-project-main">
+       <div class="saved-project-title-row">
+         <span class="saved-project-name">${escapeHTML(entry.name)}</span>
+         ${isCurrent?'<span class="saved-project-badge">Abierto</span>':''}
+       </div>
+       <div class="saved-project-meta">${escapeHTML(details)}</div>
+     </div>
+     <div class="saved-project-actions">
+       <button class="btn btn-small ${isCurrent?'':'btn-primary'}" type="button" data-open-project="${escapeHTML(entry.id)}">${isCurrent?'Recargar':'Abrir'}</button>
+       <button class="btn btn-small btn-danger" type="button" data-delete-project="${escapeHTML(entry.id)}">Eliminar</button>
+     </div>
+   </div>`;
+  }).join('');
+  list.querySelectorAll('[data-open-project]').forEach(btn=>btn.addEventListener('click',()=>{
+   const id=btn.dataset.openProject;
+   try{
+    const saved=loadSavedProject(id);
+    if(!saved){toast('El proyecto seleccionado ya no existe');renderProjectsList();return}
+    closeProjectsModal();
+    loadProjectIntoWorkspace(saved.project,{projectId:saved.id,resetView:true,message:'Proyecto «'+saved.project.name+'» abierto'});
+   }catch(error){toast('No se pudo abrir el proyecto: '+error.message)}
+  }));
+  list.querySelectorAll('[data-delete-project]').forEach(btn=>btn.addEventListener('click',()=>{
+   const id=btn.dataset.deleteProject,target=items.find(item=>item.id===id);
+   if(!confirm('¿Eliminar el proyecto «'+(target?.name||'sin nombre')+'»? Esta acción no afecta el archivo actual en pantalla hasta que abras otro.'))return;
+   try{
+    deleteProjectEntry(id);
+    if(activeProjectId===id)activeProjectId=null;
+    renderProjectsList();
+    toast('Proyecto eliminado de la biblioteca local');
+   }catch(error){toast('No se pudo eliminar: '+error.message)}
+  }));
+ }
+ function openProjectsModal(){
+  if(actionsMenu&&isCompactMobile())actionsMenu.open=false;
+  renderProjectsList();
+  $('projectsModal')?.classList.remove('hide');
+  $('closeProjectsModal')?.focus({preventScroll:true});
+ }
+ function handleNewProject(){
+  closeProjectsModal();
+  if(actionsMenu&&isCompactMobile())actionsMenu.open=false;
+  const rawName=prompt('Nombre del nuevo proyecto (se iniciará desde cero):','Nuevo proyecto');
+  if(rawName===null)return;
+  loadProjectIntoWorkspace(createBlankProject(rawName),{projectId:null,resetView:true,message:'Nuevo proyecto iniciado desde cero'});
+ }
+ function handleSaveProject(){
+  if(actionsMenu&&isCompactMobile())actionsMenu.open=false;
+  try{
+   if(!activeProjectId){
+    const suggested=(data.name&&data.name.trim())||'Nuevo proyecto';
+    const rawName=prompt('Nombre para guardar este proyecto:',suggested);
+    if(rawName===null)return;
+    const cleanName=rawName.trim().slice(0,80)||suggested;
+    data.name=cleanName;
+    syncSheetFields();
+   }
+   const saved=saveProjectEntry(data,{id:activeProjectId});
+   activeProjectId=saved.id;
+   setActiveProjectId(saved.id);
+   persistDraft();
+   const status=$('draftStatus');
+   if(status){
+    const time=new Date(saved.updatedAt).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+    status.textContent='Guardado en proyectos · '+time;
+   }
+   if(!$('projectsModal')?.classList.contains('hide'))renderProjectsList();
+   toast('Proyecto «'+saved.name+'» guardado');
+  }catch(error){toast('No se pudo guardar el proyecto: '+error.message)}
+ }
+ $('addBtn').onclick=addSegment;$('applyOptimizer').onclick=applyOptimization;
+ $('newProjectBtn').onclick=handleNewProject;
+ $('modalNewProjectBtn').onclick=handleNewProject;
+ $('openProjectsBtn').onclick=openProjectsModal;
+ $('saveProjectBtn').onclick=handleSaveProject;
+ $('closeProjectsModal').onclick=closeProjectsModal;
+ $('projectsModal')?.addEventListener('click',e=>{if(e.target===$('projectsModal'))closeProjectsModal()});
+ $('restartBtn').onclick=()=>{if(!confirm('¿Cargar el proyecto de ejemplo? Los cambios no guardados del proyecto en pantalla se reemplazarán.'))return;closeProjectsModal();loadProjectIntoWorkspace(defaults(),{projectId:null,resetView:true,message:'Ejemplo restaurado'})};
+ document.querySelectorAll('.navbtn[data-page]').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
  $('calcMethod').onchange=e=>{data.engineering.method=e.target.value==='renouard'?'renouard':'demo';syncSettings();refresh()};
  $('simultaneityFactor').onchange=e=>{data.engineering.simultaneity=safe(e.target.value,.1,1,data.engineering.simultaneity);e.target.value=data.engineering.simultaneity;refresh(false)};
  $('fittingFactor').onchange=e=>{data.engineering.fittingFactor=safe(e.target.value,1,2,data.engineering.fittingFactor);e.target.value=data.engineering.fittingFactor;refresh(false)};
@@ -516,14 +653,13 @@
  $('gasDensity').onchange=e=>{data.engineering.gasDensity=e.target.value===''?null:safe(e.target.value,.3,3.5,null);e.target.value=data.engineering.gasDensity??'';refresh(false)};
  $('gasPcs').onchange=e=>{data.engineering.gasPcsKwhM3=e.target.value===''?null:safe(e.target.value,3,50,null);e.target.value=data.engineering.gasPcsKwhM3??'';refresh()};
  $('gasType').onchange=e=>{data.gas=e.target.value;syncSettings();refresh()};$('supplyPressure').onchange=e=>{data.supplyKpa=safe(e.target.value,.1,500,data.supplyKpa);e.target.value=data.supplyKpa;syncSettings();refresh(false)};$('limitDrop').onchange=e=>{data.limitPa=safe(e.target.value,1,20000,data.limitPa);e.target.value=data.limitPa;refresh(false)};
- $('exportBtn').onclick=()=>{const blob=new Blob([exportProject(data)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gasplan-proyecto.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);toast('Archivo JSON generado')};
+ $('exportBtn').onclick=()=>{const slug=(data.name||'gasplan-proyecto').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'gasplan-proyecto';const blob=new Blob([exportProject(data)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=slug+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);toast('Archivo JSON generado')};
  $('importBtn').onclick=()=>$('fileInput').click();
  $('fileInput').onchange=async(e)=>{const f=e.target.files?.[0];if(!f)return;
    try{
-     const obj=normalizeProject(JSON.parse(await f.text()));data=obj;
-      selected=diameterConflicts(data.segments)[0]?.parentId??data.segments[0]?.id??null;selectedSubsegmentId=null;
-      syncSettings();initVentFields();refresh();setPage('modelo');
-      toast('Proyecto importado. Revisa los avisos del modelo si aparecen.');
+     const obj=normalizeProject(JSON.parse(await f.text()));
+     closeProjectsModal();
+     loadProjectIntoWorkspace(obj,{projectId:null,resetView:true,message:'Proyecto importado. Revisa los avisos del modelo si aparecen.'});
    }catch(err){toast('Proyecto rechazado: '+err.message)}e.target.value='';
  };
  function syncSettings(){
@@ -639,6 +775,7 @@
  }
 
  window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('projectsModal')?.classList.contains('hide')){closeProjectsModal();return}
   if(e.key==='Escape'&&modelPanel?.classList.contains('viewer-expanded')){setViewerExpanded(false);return}
   const active=document.activeElement;
   if(active&&(active.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(active.tagName)))return;

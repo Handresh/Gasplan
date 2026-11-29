@@ -486,7 +486,12 @@
    ?'Vista estática de toda la red. Toca una tubería para editarla o pulsa Expandir para mover y acercar el modelo 3D.'
    :'Arrastra con un dedo para girar, pellizca o arrastra con dos dedos para acercar y desplazar, y toca una tubería para editarla. Doble clic o doble toque fija el centro de giro.';
  }
- const scene=createScene({getProject:()=>data,getSimulation:()=>cache,getSelected:()=>selected,getSelectedSubsegment:()=>selectedSubsegmentId,getPage:()=>page,onSelect:handleSceneSelect,pressureStatus,applianceName,diaLabel,isNavigationLocked:isMobileViewerLocked});
+ const sceneOptions={getProject:()=>data,getSimulation:()=>cache,getSelected:()=>selected,getSelectedSubsegment:()=>selectedSubsegmentId,getPage:()=>page,onSelect:handleSceneSelect,pressureStatus,applianceName,diaLabel,isNavigationLocked:isMobileViewerLocked};
+ let scene;
+ if(window.THREE&&view.createThreeScene){
+  try{scene=view.createThreeScene(sceneOptions)}catch(error){console.warn('Visor Three.js no disponible; usando respaldo Canvas 2D:',error.message)}
+ }
+ scene??=createScene(sceneOptions);
  const {drawScene}=scene;
  function syncSourceCylinderButton(){const button=$('toggleSourceCylinders');if(!button)return;const visible=scene.areSourceCylindersVisible(),hasCylinders=Number(data.sourceAssembly?.cylinderCount)>0;button.hidden=!hasCylinders;button.textContent=visible?'Ocultar cilindros':'Mostrar cilindros';button.setAttribute('aria-pressed',String(visible));button.title=visible?'Ocultar cilindros de gas en el visor 3D':'Mostrar cilindros de gas en el visor 3D'}
  $('toggleSourceCylinders').onclick=()=>{scene.setSourceCylindersVisible(!scene.areSourceCylindersVisible());syncSourceCylinderButton()};

@@ -300,7 +300,56 @@ button, summary { cursor: pointer; touch-action: manipulation; -webkit-tap-highl
 }
 #scene { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 #scene:active { cursor: grabbing; }
-.viewer-tools { position: absolute; right: 12px; top: 12px; display: grid; gap: 6px; }
+.viewer-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.scene-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid #3c6576d0;
+  background: #0b1f2be6;
+  color: #dff4f8;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px #00000045;
+  pointer-events: none;
+}
+.scene-tag.is-selected {
+  border-color: #67e8f5;
+  background: #145062f5;
+  color: #ffffff;
+}
+.scene-tag.is-root {
+  border-color: #64e5f9;
+  background: #0b2e3aee;
+  color: #7ceaf6;
+}
+.scene-tag.is-tee {
+  border-color: #8478c9;
+  background: #343052ec;
+  color: #e5dfff;
+}
+.scene-tag.is-purple {
+  border-color: #9b6fd0;
+  background: #3d2e50ed;
+  color: #f0e0ff;
+}
+.scene-tag.is-brass {
+  border-color: #b4924c;
+  background: #3d3326ee;
+  color: #ffe7b4;
+}
+.scene-tag.is-device {
+  background: #183644f0;
+  color: #eafcff;
+}
+.scene-tag.is-subtle, .scene-tag.is-node {
+  background: #122831e8;
+  color: #cbe2ea;
+}
+.viewer-tools { position: absolute; right: 12px; top: 12px; display: grid; gap: 6px; z-index: 3; }
 .view-btn {
   display: grid;
   place-items: center;
@@ -763,6 +812,7 @@ summary { font-weight: 650; }
   .model-panel:not(.viewer-expanded) .viewer-tools { display: none; }
   .model-panel:not(.viewer-expanded) #resetCamera { display: none; }
   .model-panel.viewer-expanded #scene { touch-action: none; cursor: grab; }
+  .scene-tag { font-size: 9px; padding: 1px 5px; border-radius: 5px; }
   .viewer-footer { padding: 8px 12px 10px; }
   .legend { gap: 4px 10px; font-size: 11px; }
   .viewer-help { margin-top: 5px; font-size: 11px; }

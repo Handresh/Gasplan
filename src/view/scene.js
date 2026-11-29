@@ -81,15 +81,81 @@
   faces.map(([indices,color])=>({pts:indices.map(i=>vertices[i]),color,depth:indices.reduce((sum,i)=>sum+vertices[i].depth,0)/4})).sort((a,b)=>a.depth-b.depth).forEach(f=>polygon(f.pts,f.color,'#0b2430',1.2));
  }
  const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit3=a=>{const size=Math.hypot(...a)||1;return a.map(value=>value/size)};
+ const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+ const sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+ const scale3=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+ const cameraView=()=>{const cy=Math.sin(camera.yaw),cp=Math.cos(camera.pitch);return [cy*cp,Math.sin(camera.pitch),Math.cos(camera.yaw)*cp]};
+ const KEY_LIGHT=unit3([-.48,.84,.65]),FILL_LIGHT=unit3([.62,.25,-.55]);
+ function shadeRgb(baseRgb,normal,view,mat={}){
+  const n=unit3(normal),diff=Math.max(0,dot3(n,KEY_LIGHT)),fill=Math.max(0,dot3(n,FILL_LIGHT));
+  const half=unit3(add3(KEY_LIGHT,view)),spec=Math.pow(Math.max(0,dot3(n,half)),mat.shininess||28)*(mat.specular??.28);
+  const rim=Math.pow(1-Math.max(0,dot3(n,view)),2.4)*(mat.rim??.12);
+  const intensity=(mat.ambient??.42)+(mat.diffuse??.56)*diff+.16*fill+rim;
+  const highlight=255*spec;
+  return 'rgb('+baseRgb.map(v=>Math.max(0,Math.min(255,Math.round(v*intensity+highlight)))).join(',')+')';
+ }
+ function basisForDirection(dirVec){
+  const flow=unit3(dirVec),ref=Math.abs(flow[1])<.92?[0,1,0]:[1,0,0],side=unit3(cross3(flow,ref)),up=unit3(cross3(side,flow));
+  return {flow,side,up};
+ }
+ function paintFaces(faces){
+  faces.sort((a,b)=>a.depth-b.depth);
+  for(const face of faces)polygon(face.points,face.fill,face.stroke||face.fill,face.strokeWidth??.55);
+ }
+ function pushFrustum(faces,center,axis,uAxis,vAxis,t0,t1,r0,r1,sides,rgb,view,mat={},cap0=false,cap1=false){
+  const dt=t1-t0,dr=r1-r0,ring0=[],ring1=[],c0=add3(center,scale3(axis,t0)),c1=add3(center,scale3(axis,t1));
+  for(let i=0;i<sides;i++){
+   const ang=2*Math.PI*i/sides,rad=add3(scale3(uAxis,Math.cos(ang)),scale3(vAxis,Math.sin(ang)));
+   ring0.push(project(add3(c0,scale3(rad,r0))));
+   ring1.push(project(add3(c1,scale3(rad,r1))));
+  }
+  for(let i=0;i<sides;i++){
+   const next=(i+1)%sides,mid=2*Math.PI*(i+.5)/sides;
+   const rad=add3(scale3(uAxis,Math.cos(mid)),scale3(vAxis,Math.sin(mid)));
+   const normal=unit3(sub3(scale3(rad,dt),scale3(axis,dr)));
+   if(dot3(normal,view)<=0)continue;
+   const pts=[ring0[i],ring1[i],ring1[next],ring0[next]];
+   faces.push({points:pts,depth:pts.reduce((s,p)=>s+p.depth,0)/4,fill:shadeRgb(rgb,normal,view,mat),stroke:mat.stroke,strokeWidth:mat.strokeWidth});
+  }
+  if(cap0&&r0>1e-5){const n0=scale3(axis,-1);if(dot3(n0,view)>0)faces.push({points:[...ring0].reverse(),depth:ring0.reduce((s,p)=>s+p.depth,0)/sides,fill:shadeRgb(rgb,n0,view,mat),stroke:mat.stroke,strokeWidth:mat.strokeWidth})}
+  if(cap1&&r1>1e-5){if(dot3(axis,view)>0)faces.push({points:ring1,depth:ring1.reduce((s,p)=>s+p.depth,0)/sides,fill:shadeRgb(rgb,axis,view,mat),stroke:mat.stroke,strokeWidth:mat.strokeWidth})}
+ }
+ function pushBox(faces,center,axis,uAxis,vAxis,ha,hu,hv,rgb,view,mat={}){
+  const pts=[];
+  for(const sa of [-1,1])for(const su of [-1,1])for(const sv of [-1,1]){
+   pts.push(project(add3(center,add3(scale3(axis,sa*ha),add3(scale3(uAxis,su*hu),scale3(vAxis,sv*hv))))));
+  }
+  const quads=[
+   [[0,1,3,2],scale3(axis,-1)],[[4,6,7,5],axis],
+   [[0,4,5,1],scale3(uAxis,-1)],[[2,3,7,6],uAxis],
+   [[0,2,6,4],scale3(vAxis,-1)],[[1,5,7,3],vAxis]
+  ];
+  for(const [idx,normal] of quads){
+   if(dot3(normal,view)<=0)continue;
+   const poly=idx.map(i=>pts[i]);
+   faces.push({points:poly,depth:poly.reduce((s,p)=>s+p.depth,0)/4,fill:shadeRgb(rgb,normal,view,mat),stroke:mat.stroke,strokeWidth:mat.strokeWidth});
+  }
+ }
  function disc(x,y,r,fill,stroke='#273e4c',lineWidth=1.5){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}
- function drawValveSample(s,sample,interactive=true){if(!sample)return;const p=sample.point,q=project(p),a=project(sample.start),b=project(sample.end),vx=b.x-a.x,vy=b.y-a.y,mag=Math.max(1,Math.hypot(vx,vy)),ux=vx/mag,uy=vy/mag,px=-uy,py=ux;
-  const pos=(u,v)=>({x:q.x+ux*u+px*v,y:q.y+uy*u+py*v});
-  const diameter=Number(s.diameter||data.segments.find(item=>item.from==='ROOT')?.diameter||12.7)/1000,halfLength=Math.max(2,diameter*2*scale),halfWidth=Math.max(1,diameter*.65*scale),handle=Math.max(2,diameter*1.8*scale);
-  polygon([pos(-halfLength,-halfWidth),pos(0,0),pos(-halfLength,halfWidth)],'#dbac55','#4b4137',1);
-  polygon([pos(halfLength,-halfWidth),pos(0,0),pos(halfLength,halfWidth)],'#f4ca7a','#4b4137',1);
-  disc(q.x,q.y,Math.max(1,diameter*.45*scale),'#567788','#eed297',1);
-  const yStem=project([p[0],p[1]+diameter*3,p[2]]);line(q,yStem,'#f7d18d',Math.max(1,diameter*.35*scale));
-  line({x:yStem.x-handle,y:yStem.y},{x:yStem.x+handle,y:yStem.y},'#ffe6aa',Math.max(1,diameter*.45*scale));
+ function drawValveSample(s,sample,interactive=true){
+  if(!sample)return;
+  const p=sample.point,q=project(p),dir3=sub3(sample.end,sample.start),{flow,side,up}=basisForDirection(Math.hypot(...dir3)>1e-5?dir3:[1,0,0]),view=cameraView();
+  const diameterM=Number(s.diameter||data.segments.find(item=>item.from==='ROOT')?.diameter||12.7)/1000;
+  const pxPerM=Math.max(8,scale),bodyR=Math.max(diameterM*1.7,5/pxPerM),bodyHalf=Math.max(bodyR*1.9,10/pxPerM),nutR=bodyR*1.28;
+  const stemAxis=Math.abs(flow[1])<.9?[0,1,0]:[0,0,1],stemSide=unit3(cross3(flow,stemAxis)),stemUp=unit3(cross3(stemSide,flow));
+  const faces=[],brass={specular:.42,shininess:36},nutMat={specular:.45,shininess:38,stroke:'#473818',strokeWidth:.7};
+  pushFrustum(faces,p,flow,side,up,-bodyHalf*.58,bodyHalf*.58,bodyR,bodyR,10,[204,162,64],view,brass,false,false);
+  pushFrustum(faces,p,flow,side,up,-bodyHalf,-bodyHalf*.56,nutR,nutR,6,[226,184,84],view,nutMat,true,true);
+  pushFrustum(faces,p,flow,side,up,bodyHalf*.56,bodyHalf,nutR,nutR,6,[226,184,84],view,nutMat,true,true);
+  const stemBase=add3(p,scale3(stemUp,bodyR*.85)),stemH=bodyR*2.05;
+  pushFrustum(faces,stemBase,stemUp,flow,stemSide,0,stemH*.65,bodyR*.48,bodyR*.42,8,[194,152,58],view,brass,false,true);
+  pushFrustum(faces,stemBase,stemUp,flow,stemSide,stemH*.55,stemH*.95,bodyR*.56,bodyR*.56,6,[204,214,220],view,{specular:.5,shininess:42,stroke:'#35454d',strokeWidth:.6},true,true);
+  const handleCenter=add3(stemBase,add3(scale3(stemUp,stemH*1.08),scale3(flow,bodyHalf*.42)));
+  pushBox(faces,handleCenter,flow,stemSide,stemUp,bodyHalf*.92,bodyR*.36,bodyR*.20,[245,196,38],view,{specular:.38,shininess:32,stroke:'#4f3d0b',strokeWidth:.8});
+  const screwCenter=add3(stemBase,scale3(stemUp,stemH*1.24));
+  pushFrustum(faces,screwCenter,stemUp,flow,stemSide,0,bodyR*.18,bodyR*.28,bodyR*.28,6,[218,226,232],view,{specular:.55,shininess:48},false,true);
+  paintFaces(faces);
   if(interactive)hitAccessories.push({id:s.id,x:q.x,y:q.y,r:19});
  }
  function drawValve(s,fraction){drawValveSample(s,network.sampleRoute(s.route,fraction))}
@@ -102,19 +168,31 @@
   const size=REGULATOR_HEIGHT_M/(model.bounds.max[1]-model.bounds.min[1]),p=sample.point,route=directions[sample.dir]||[1,0,0],horizontal=unit3([route[0],0,route[2]]),flow=Math.hypot(...horizontal)>.01?horizontal:[1,0,0],up=[0,1,0],side=unit3(cross3(flow,up)),focus=camera.target||cen;
   const cy=Math.cos(camera.yaw),sy=Math.sin(camera.yaw),cp=Math.cos(camera.pitch),sp=Math.sin(camera.pitch),minY=model.bounds.min[1];
   const mapPoint=(x,y,z)=>{const wx=p[0]+(flow[0]*x+side[0]*z)*size-focus[0],wy=p[1]+(y-minY)*size-focus[1],wz=p[2]+(flow[2]*x+side[2]*z)*size-focus[2],rx=wx*cy-wz*sy,rz=wx*sy+wz*cy;return {x:origin[0]+rx*scale,y:origin[1]+(rz*sp-wy*cp)*scale,depth:rz*cp+wy*sp}};
-  const view=[sy*cp,sp,cy*cp],light=unit3([-.35,.75,.55]),faces=[],positions=model.positions,colors=model.colors;
+  const view=[sy*cp,sp,cy*cp],faces=[],positions=model.positions,colors=model.colors;
   for(let triangle=0;triangle<model.triangleCount;triangle++){
    const offset=triangle*9,a=mapPoint(positions[offset],positions[offset+1],positions[offset+2]),b=mapPoint(positions[offset+3],positions[offset+4],positions[offset+5]),c=mapPoint(positions[offset+6],positions[offset+7],positions[offset+8]),area=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
    if(Math.abs(area)<.035)continue;
-   const ax=(flow[0]*(positions[offset+3]-positions[offset])+side[0]*(positions[offset+5]-positions[offset+2]))*size,ay=(positions[offset+4]-positions[offset+1])*size,az=(flow[2]*(positions[offset+3]-positions[offset])+side[2]*(positions[offset+5]-positions[offset+2]))*size,bx=(flow[0]*(positions[offset+6]-positions[offset])+side[0]*(positions[offset+8]-positions[offset+2]))*size,by=(positions[offset+7]-positions[offset+1])*size,bz=(flow[2]*(positions[offset+6]-positions[offset])+side[2]*(positions[offset+8]-positions[offset+2]))*size,nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,normalLength=Math.hypot(nx,ny,nz)||1,facing=nx*view[0]+ny*view[1]+nz*view[2];
+   const ax=(flow[0]*(positions[offset+3]-positions[offset])+side[0]*(positions[offset+5]-positions[offset+2]))*size,ay=(positions[offset+4]-positions[offset+1])*size,az=(flow[2]*(positions[offset+3]-positions[offset])+side[2]*(positions[offset+5]-positions[offset+2]))*size,bx=(flow[0]*(positions[offset+6]-positions[offset])+side[0]*(positions[offset+8]-positions[offset+2]))*size,by=(positions[offset+7]-positions[offset+1])*size,bz=(flow[2]*(positions[offset+6]-positions[offset])+side[2]*(positions[offset+8]-positions[offset+2]))*size,nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,facing=nx*view[0]+ny*view[1]+nz*view[2];
    if(facing<=0)continue;
-   const diffuse=Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength),shade=.62+.38*diffuse,colorOffset=triangle*9,r=Math.max(0,Math.min(255,Math.round((colors[colorOffset]+colors[colorOffset+3]+colors[colorOffset+6])*85*shade))),g=Math.max(0,Math.min(255,Math.round((colors[colorOffset+1]+colors[colorOffset+4]+colors[colorOffset+7])*85*shade))),bl=Math.max(0,Math.min(255,Math.round((colors[colorOffset+2]+colors[colorOffset+5]+colors[colorOffset+8])*85*shade)));
-   faces.push({a,b,c,depth:(a.depth+b.depth+c.depth)/3,color:`rgb(${r},${g},${bl})`});
+   const colorOffset=triangle*9;
+   const baseRgb=[(colors[colorOffset]+colors[colorOffset+3]+colors[colorOffset+6])*85,(colors[colorOffset+1]+colors[colorOffset+4]+colors[colorOffset+7])*85,(colors[colorOffset+2]+colors[colorOffset+5]+colors[colorOffset+8])*85];
+   faces.push({a,b,c,depth:(a.depth+b.depth+c.depth)/3,color:shadeRgb(baseRgb,[nx,ny,nz],view,{ambient:.48,diffuse:.54,specular:.25,shininess:22,rim:.14})});
   }
   faces.sort((a,b)=>a.depth-b.depth);
-  for(const face of faces){ctx.beginPath();ctx.moveTo(face.a.x,face.a.y);ctx.lineTo(face.b.x,face.b.y);ctx.lineTo(face.c.x,face.c.y);ctx.closePath();ctx.fillStyle=face.color;ctx.fill()}
+  for(const face of faces){ctx.beginPath();ctx.moveTo(face.a.x,face.a.y);ctx.lineTo(face.b.x,face.b.y);ctx.lineTo(face.c.x,face.c.y);ctx.closePath();ctx.fillStyle=face.color;ctx.fill();ctx.strokeStyle=face.color;ctx.lineWidth=.35;ctx.stroke()}
   const tag=mapPoint(0,model.bounds.max[1],.08);label(labelText,tag.x+16,tag.y-17,{size:8,color:'#e8f4f5',bg:'#243238f2',pad:5});
   if(interactive){const hit=mapPoint(0,-.35,.1);hitAccessories.push({id:s.id,x:hit.x,y:hit.y,r:24})}
+ }
+ function drawRegulatorFallback(regulator,view){
+  const point=regulator.point,dir=directions[regulator.subsegments.at(-1)?.dir||'+Y']||[0,1,0];
+  const horizontal=unit3([dir[0],0,dir[2]]),flow=Math.hypot(...horizontal)>.01?horizontal:[1,0,0],up=[0,1,0],side=unit3(cross3(flow,up));
+  const rMain=Math.max(.065,4.6/Math.max(8,scale)),faces=[];
+  const center=add3(point,scale3(up,rMain*.75));
+  pushFrustum(faces,center,side,flow,up,-rMain*.55,rMain*.55,rMain*.95,rMain*.82,12,[164,176,184],view,{specular:.46,shininess:36,stroke:'#2b3840',strokeWidth:.6},true,true);
+  pushFrustum(faces,center,side,flow,up,rMain*.52,rMain*.78,rMain*.62,rMain*.45,10,[198,208,214],view,{specular:.5,shininess:42},true,true);
+  pushFrustum(faces,center,up,flow,side,rMain*.7,rMain*1.15,rMain*.28,rMain*.28,6,[214,174,78],view,{specular:.42,shininess:34},false,true);
+  pushFrustum(faces,center,flow,side,up,-rMain*1.35,rMain*1.35,rMain*.24,rMain*.24,6,[210,168,68],view,{specular:.42,shininess:34},true,true);
+  paintFaces(faces);
  }
  function drawRegulator(s,sample){
   if(!sample)return;
@@ -125,33 +203,41 @@
   label(status,point.x,point.y-23,{size:8,color:loading?'#e8f4f5':'#ffd0d0',bg:loading?'#243238f2':'#542d34f2',pad:6});
   hitAccessories.push({id:s.id,x:point.x,y:point.y,r:24});
  }
- // Los perfiles usan fracciones del radio y de la altura esquemática del cilindro.
- const CYLINDER_SIDES=24;
+ // Perfiles detallados de revolución para cilindros de 45 kg.
+ const CYLINDER_SIDES=30;
  const cylinderCircle=Array.from({length:CYLINDER_SIDES},(_,index)=>{
   const angle=2*Math.PI*index/CYLINDER_SIDES;
   return [Math.cos(angle),Math.sin(angle)];
  });
  const cylinderProfiles=[
-  {color:[201,145,34],rings:[[0,.008],[.82,.008],[.88,.022],[.88,.085],[.78,.096],[0,.096]]},
-  {color:[247,191,54],rings:[[0,.055],[.49,.055],[.71,.076],[.87,.114],[.96,.162],[.99,.217],[.99,.72],[.98,.762],[.91,.804],[.79,.841],[.62,.869],[.43,.887],[.25,.892],[0,.892]]},
-  {color:[186,127,29],rings:[[.99,.447],[1,.450],[1,.457],[.99,.460]]},
-  {color:[220,158,33],rings:[[.50,.965],[.54,.974],[.54,.989],[.50,1],[.38,1],[.35,.989],[.35,.974],[.38,.965],[.50,.965]]},
-  {color:[232,177,55],rings:[[.38,.874],[.47,.874],[.50,.974],[.40,.974],[.38,.874]],supports:true},
-  {color:[188,135,64],rings:[[0,.892],[.18,.892],[.18,.947],[.25,.947],[.25,.962],[.20,.968],[0,.968]]}
+  {color:[72,80,86],mat:{specular:.24,shininess:18,stroke:'#2b3338',strokeWidth:.4},rings:[[0,.004],[.84,.004],[.90,.020],[.90,.082],[.79,.094],[0,.094]]},
+  {color:[238,182,48],mat:{specular:.44,shininess:34,rim:.15},rings:[[0,.054],[.50,.054],[.72,.075],[.88,.114],[.96,.162],[.99,.218],[.99,.725],[.98,.768],[.91,.808],[.79,.843],[.62,.870],[.43,.888],[.25,.893],[0,.893]]},
+  {color:[174,126,30],mat:{specular:.32,shininess:22},rings:[[.99,.445],[1.01,.449],[1.01,.458],[.99,.462]]},
+  {color:[224,168,42],mat:{specular:.42,shininess:32},rings:[[.49,.963],[.55,.973],[.55,.990],[.49,1],[.37,1],[.34,.990],[.34,.973],[.37,.963],[.49,.963]]},
+  {color:[228,174,50],mat:{specular:.38,shininess:28},rings:[[.38,.874],[.47,.874],[.49,.974],[.39,.974],[.38,.874]],supports:true},
+  {color:[212,168,66],mat:{specular:.52,shininess:42},rings:[[0,.892],[.17,.892],[.17,.942],[.25,.942],[.25,.958],[.14,.964],[0,.964]]},
+  {color:[48,58,64],mat:{specular:.36,shininess:28,stroke:'#1f272b',strokeWidth:.45},rings:[[0,.964],[.24,.964],[.27,.974],[.27,.986],[.19,.992],[0,.992]]}
  ];
- const cylinderLight=unit3([-.5,.85,.7]);
 
- function drawSourceCylinder({center,height,radius},view){
+ function drawCylinderFloorShadow({center,radius},floor){
+  const pts=[];
+  for(let i=0;i<14;i++){
+   const ang=2*Math.PI*i/14;
+   pts.push(project([center[0]+Math.cos(ang)*radius*1.04,floor+.002,center[2]+Math.sin(ang)*radius*1.04]));
+  }
+  polygon(pts,'#0d1e206e','#0d1e2040',.8);
+ }
+ function drawSourceCylinder({center,height,radius},view,targetPoint){
   const base=center[1]-height/2;
   const faces=[];
 
-  function addFace(points,normal,color){
-   const diffuse=Math.max(0,normal.reduce((sum,value,axis)=>sum+value*cylinderLight[axis],0));
-   const shade=.48+.52*diffuse;
+  function addFace(points,normal,color,mat){
    faces.push({
     points,
     depth:points.reduce((sum,point)=>sum+point.depth,0)/points.length,
-    fill:'rgb('+color.map(value=>Math.round(value*shade)).join(',')+')'
+    fill:shadeRgb(color,normal,view,mat),
+    stroke:mat?.stroke,
+    strokeWidth:mat?.strokeWidth
    });
   }
 
@@ -162,53 +248,101 @@
     const [upperRadius,upperY]=profile.rings[ring+1];
     const rise=(upperY-lowerY)*height, taper=(lowerRadius-upperRadius)*radius;
     for(let side=0;side<CYLINDER_SIDES;side++){
-     // Tres soportes separados dejan ver la válvula dentro del protector.
-     if(profile.supports&&side%8>=2)continue;
+     // Tres soportes simétricos cada 120° dejan ver la válvula interior.
+     if(profile.supports&&side%10>=2)continue;
      const next=(side+1)%CYLINDER_SIDES;
      const [x,z]=cylinderCircle[side], [nextX,nextZ]=cylinderCircle[next];
      const normal=unit3([(x+nextX)*rise/2,taper,(z+nextZ)*rise/2]);
-     if(normal[0]*view[0]+normal[1]*view[1]+normal[2]*view[2]<=0)continue;
-     addFace([rings[ring][side],rings[ring+1][side],rings[ring+1][next],rings[ring][next]],normal,profile.color);
+     if(dot3(normal,view)<=0)continue;
+     addFace([rings[ring][side],rings[ring+1][side],rings[ring+1][next],rings[ring][next]],normal,profile.color,profile.mat);
     }
    }
    if(profile.supports){
-    for(let side=0;side<CYLINDER_SIDES;side+=8){
+    for(let side=0;side<CYLINDER_SIDES;side+=10){
      for(const [edge,sign] of [[side,-1],[side+2,1]]){
       const [x,z]=cylinderCircle[edge],normal=[-z*sign,0,x*sign];
-      if(normal[0]*view[0]+normal[2]*view[2]>0)addFace(rings.slice(0,-1).map(ring=>ring[edge]),normal,profile.color);
+      if(dot3(normal,view)>0)addFace(rings.slice(0,-1).map(ring=>ring[edge]),normal,profile.color,profile.mat);
      }
     }
    }
   }
+  if(targetPoint){
+   const valveCenter=[center[0],base+height*.935,center[2]];
+   const toReg=sub3(targetPoint,valveCenter),{flow,side,up}=basisForDirection([toReg[0],0,toReg[2]]);
+   pushFrustum(faces,valveCenter,flow,side,up,radius*.10,radius*.30,radius*.09,radius*.09,6,[218,176,74],view,{specular:.5,shininess:40},false,true);
+  }
 
-  faces.sort((a,b)=>a.depth-b.depth);
-  for(const face of faces)polygon(face.points,face.fill,face.fill,.55);
+  paintFaces(faces);
+ }
+ function drawSourcePigtail(cylinder,regulatorPoint,view){
+  const start=[cylinder.center[0],cylinder.center[1]+cylinder.height*.435,cylinder.center[2]];
+  const dirToCyl=sub3(start,regulatorPoint);
+  const sideOffset=unit3([dirToCyl[0],0,dirToCyl[2]]);
+  const end=add3(regulatorPoint,scale3(sideOffset,.055));
+  const mid=scale3(add3(start,end),.5);
+  const ctrl=[mid[0]+sideOffset[0]*.06,Math.max(start[1],end[1])+.14,mid[2]+sideOffset[2]*.06];
+  const steps=9,pts=[];
+  for(let i=0;i<=steps;i++){
+   const t=i/steps,mt=1-t;
+   pts.push(project([
+    mt*mt*start[0]+2*mt*t*ctrl[0]+t*t*end[0],
+    mt*mt*start[1]+2*mt*t*ctrl[1]+t*t*end[1],
+    mt*mt*start[2]+2*mt*t*ctrl[2]+t*t*end[2]
+   ]));
+  }
+  const outerW=Math.max(2.6,scale*.030),innerW=Math.max(1.5,scale*.017),hiW=Math.max(.7,scale*.006);
+  for(let i=0;i<steps;i++)line(pts[i],pts[i+1],'#261e12',outerW);
+  for(let i=0;i<steps;i++)line(pts[i],pts[i+1],'#b49458',innerW);
+  for(let i=0;i<steps;i++)line({x:pts[i].x,y:pts[i].y-.5},{x:pts[i+1].x,y:pts[i+1].y-.5},'#e4cc96',hiW);
+  const faces=[],{flow,side,up}=basisForDirection(sub3(end,ctrl));
+  const nutR=Math.max(.016,2.2/Math.max(8,scale));
+  pushFrustum(faces,end,flow,side,up,-nutR*1.6,0,nutR,nutR,6,[218,176,72],view,{specular:.48,shininess:40},true,true);
+  paintFaces(faces);
  }
  function drawSourceAssembly(layout,floor){
   if(!layout)return;
   if(layout.regulators.length)ensureRegulatorGeometry();
   const pipeLegs=[...layout.outlet.legs,...layout.collector,...layout.regulators.flatMap(item=>item.route)];
   for(const leg of pipeLegs)drawPipe(leg,floor,'#c6a85b',Math.max(2.2,scale*.042),Math.max(4,scale*.075));
+  const view=cameraView();
   if(sourceCylindersVisible){
-   const {yaw,pitch}=camera,cosPitch=Math.cos(pitch);
-   const view=[Math.sin(yaw)*cosPitch,Math.sin(pitch),Math.cos(yaw)*cosPitch];
-   const cylinders=layout.regulators.flatMap(regulator=>regulator.cylinders)
-    .map(cylinder=>({cylinder,depth:project(cylinder.center).depth}))
+   const cylinders=layout.regulators.flatMap(regulator=>regulator.cylinders.map(cylinder=>({cylinder,regulatorPoint:regulator.point})))
+    .map(item=>({...item,depth:project(item.cylinder.center).depth}))
     .sort((a,b)=>a.depth-b.depth);
-   for(const {cylinder} of cylinders)drawSourceCylinder(cylinder,view);
+   for(const {cylinder} of cylinders)drawCylinderFloorShadow(cylinder,floor);
+   for(const {cylinder,regulatorPoint} of cylinders){
+    drawSourceCylinder(cylinder,view,regulatorPoint);
+    drawSourcePigtail(cylinder,regulatorPoint,view);
+   }
   }
   for(const regulator of layout.regulators){
    if(regulatorGeometry){drawRegulatorMesh({id:regulator.id},{point:regulator.point,dir:regulator.subsegments.at(-1)?.dir||'+Y'},regulatorGeometry,false,regulator.id)}
-   else {const point=project(regulator.point);disc(point.x,point.y,10,'#78858a','#c4b787',2);disc(point.x,point.y,6,'#3b4b50','#c4b787',1);label(regulator.id,point.x+20,point.y-15,{size:8,color:'#e8f4f5',bg:'#243238f2',pad:5})}
+   else {
+    drawRegulatorFallback(regulator,view);
+    const point=project(regulator.point);
+    label(regulator.id,point.x+20,point.y-15,{size:8,color:'#e8f4f5',bg:'#243238f2',pad:5});
+   }
   }
   if(layout.outlet.shutoff)drawValveSample({id:'SOURCE'},layout.outlet.shutoffPoint,false);
-  if(layout.outlet.testTee&&layout.outlet.testTeePoint){const sample=layout.outlet.testTeePoint,q=project(sample.point),a=project(sample.start),b=project(sample.end),vx=b.x-a.x,vy=b.y-a.y,mag=Math.hypot(vx,vy)||1,branch={x:q.x-vy/mag*17,y:q.y+vx/mag*17};line(q,branch,'#d2a5ff',3);disc(branch.x,branch.y,5,'#674a81','#ead7ff',1.5);label('TEE PRUEBA',branch.x,branch.y-13,{size:8,color:'#f0e0ff',bg:'#3d2e50ed',pad:4})}
+  if(layout.outlet.testTee&&layout.outlet.testTeePoint)drawTestTee3D({id:'SOURCE'},layout.outlet.testTeePoint,false);
   const center=project(layout.collectorCenter);label(layout.assembly.cylinderCount+' CIL. · '+layout.regulators.length+' REG.',center.x+57,center.y-42,{size:8,color:'#d5edf1',bg:'#16313bf2',pad:5});
  }
- function drawRouteAccessory(s,accessory,sample){if(!sample)return;const q=project(sample.point),a=project(sample.start),b=project(sample.end),vx=b.x-a.x,vy=b.y-a.y,mag=Math.max(1,Math.hypot(vx,vy)),ux=vx/mag,uy=vy/mag,px=-uy,py=ux;
-  if(accessory.type==='testTee'){
-   const end={x:q.x+px*18,y:q.y+py*18};line(q,end,'#d2a5ff',3);disc(end.x,end.y,5,'#674a81','#ead7ff',1.5);label('TEE PRUEBA',end.x,end.y-13,{size:8,color:'#f0e0ff',bg:'#3d2e50ed',pad:4});
-  }
+ function drawTestTee3D(s,sample,interactive=true){
+  const p=sample.point,dir3=sub3(sample.end,sample.start),{flow,side,up}=basisForDirection(Math.hypot(...dir3)>1e-5?dir3:[1,0,0]),view=cameraView();
+  const pxPerM=Math.max(8,scale),r=Math.max(.020,3.6/pxPerM),faces=[];
+  const branchDir=Math.abs(up[1])>.3?up:side,u2=flow,v2=unit3(cross3(branchDir,u2));
+  pushFrustum(faces,p,flow,side,up,-r*1.8,r*1.8,r*1.25,r*1.25,8,[206,164,66],view,{specular:.4,shininess:32},true,true);
+  pushFrustum(faces,p,branchDir,u2,v2,0,r*3.0,r*.88,r*.88,8,[214,174,76],view,{specular:.42,shininess:34},false,false);
+  pushFrustum(faces,p,branchDir,u2,v2,r*2.8,r*4.1,r*1.12,r*1.12,6,[146,108,194],view,{specular:.45,shininess:36,stroke:'#3d2856',strokeWidth:.7},true,true);
+  paintFaces(faces);
+  const tip=project(add3(p,scale3(branchDir,r*4.1)));
+  label('TEE PRUEBA',tip.x,tip.y-14,{size:8,color:'#f0e0ff',bg:'#3d2e50ed',pad:4});
+  if(interactive)hitAccessories.push({id:s.id,x:project(p).x,y:project(p).y,r:20});
+ }
+ function drawRouteAccessory(s,accessory,sample){
+  if(!sample)return;
+  if(accessory.type==='testTee'){drawTestTee3D(s,sample,true);return}
+  const q=project(sample.point);
   hitAccessories.push({id:s.id,x:q.x,y:q.y,r:20});
  }
   function drawEndAccessories(s){
@@ -218,9 +352,16 @@
    if(transition){
     const sample=network.routeEndSample(route,accessories.shutoff ? .1 : .18);
     if(sample){
-     const q=project(sample.point),a=project(sample.start),b=project(sample.end),mag=Math.hypot(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/mag,uy=(b.y-a.y)/mag,px=-uy,py=ux,half=9;
-     const narrowFirst=transition.type==='expansion',startWidth=narrowFirst?3:6,endWidth=narrowFirst?6:3;
-     polygon([{x:q.x-ux*half+px*startWidth,y:q.y-uy*half+py*startWidth},{x:q.x+ux*half+px*endWidth,y:q.y+uy*half+py*endWidth},{x:q.x+ux*half-px*endWidth,y:q.y+uy*half-py*endWidth},{x:q.x-ux*half-px*startWidth,y:q.y-uy*half-py*startWidth}],'#e8bc68','#624d29',1.3);
+     const p=sample.point,dir3=sub3(sample.end,sample.start),{flow,side,up}=basisForDirection(Math.hypot(...dir3)>1e-5?dir3:[1,0,0]),view=cameraView();
+     const pxPerM=Math.max(8,scale),narrowFirst=transition.type==='expansion';
+     const rSmall=Math.max((Number(transition.fromDiameter<transition.toDiameter?transition.fromDiameter:transition.toDiameter)||9.5)/2000*1.45,3.4/pxPerM);
+     const rLarge=Math.max(rSmall*1.55,5.8/pxPerM),r0=narrowFirst?rSmall:rLarge,r1=narrowFirst?rLarge:rSmall,halfLen=Math.max(rLarge*2.2,9/pxPerM);
+     const faces=[],copper=[216,154,68],collar=[232,174,88],mat={specular:.44,shininess:36,stroke:'#4e3616',strokeWidth:.55};
+     pushFrustum(faces,p,flow,side,up,-halfLen,-halfLen*.55,r0*1.12,r0*1.12,10,collar,view,mat,true,false);
+     pushFrustum(faces,p,flow,side,up,-halfLen*.55,halfLen*.55,r0,r1,10,copper,view,mat,false,false);
+     pushFrustum(faces,p,flow,side,up,halfLen*.55,halfLen,r1*1.12,r1*1.12,10,collar,view,mat,false,true);
+     paintFaces(faces);
+     const q=project(p),a=project(sample.start),b=project(sample.end),mag=Math.hypot(b.x-a.x,b.y-a.y)||1,px=-(b.y-a.y)/mag,py=(b.x-a.x)/mag;
      const abbreviation=transition.type==='reduction'?'RED.':'AMP.';
      label(abbreviation+' Ø '+diaLabel(transition.fromDiameter)+' → '+diaLabel(transition.toDiameter),q.x+px*17,q.y+py*17-11,{size:8,color:'#ffe7b4',bg:'#3d3326ee',pad:5});
      hitAccessories.push({id:s.id,x:q.x,y:q.y,r:20});
@@ -228,11 +369,16 @@
    }
    const tee=fittingCatalog.teeType(accessories.teeType),last=route.at(-1);
    if(tee&&last){
-    const q=project(last.end),a=project(last.start),mag=Math.hypot(q.x-a.x,q.y-a.y)||1,ux=(q.x-a.x)/mag,uy=(q.y-a.y)/mag,px=-uy,py=ux;
-    const runA={x:q.x-ux*7,y:q.y-uy*7},runB={x:q.x+ux*8,y:q.y+uy*8},branch={x:q.x+px*17,y:q.y+py*17};
-    line(runA,runB,'#382b14',6);line(runA,runB,'#d8b765',3.2);line(q,branch,'#382b14',6);line(q,branch,'#d8b765',3.2);disc(q.x,q.y,4,'#e4c878','#57451e',1);
+    const p=last.end,dir3=sub3(last.end,last.start),{flow,side,up}=basisForDirection(Math.hypot(...dir3)>1e-5?dir3:[1,0,0]),view=cameraView();
+    const pxPerM=Math.max(8,scale),r=Math.max((Number(s.diameter)||12.7)/2000*1.55,3.8/pxPerM),faces=[],brass=[214,162,72],mat={specular:.42,shininess:34,stroke:'#463414',strokeWidth:.55};
+    pushFrustum(faces,p,flow,side,up,-r*2.4,r*2.4,r,r,8,brass,view,mat,true,true);
+    pushFrustum(faces,p,side,flow,up,0,r*3.0,r*.92,r*.92,8,brass,view,mat,false,true);
+    pushFrustum(faces,p,flow,side,up,-r*2.6,-r*1.8,r*1.18,r*1.18,8,[230,180,88],view,mat,true,true);
+    pushFrustum(faces,p,flow,side,up,r*1.8,r*2.6,r*1.18,r*1.18,8,[230,180,88],view,mat,true,true);
+    paintFaces(faces);
+    const q=project(p),branch=project(add3(p,scale3(side,r*3.0))),dx=branch.x-q.x,dy=branch.y-q.y,mag=Math.hypot(dx,dy)||1;
     const labelText=tee.label.replace('Tee So/So/So · ','TEE · ');
-    label(labelText,branch.x+px*4,branch.y+py*4-10,{size:7,color:'#ffedbd',bg:'#3d3326ee',pad:5});hitAccessories.push({id:s.id,x:q.x,y:q.y,r:22});
+    label(labelText,branch.x+(dx/mag)*8,branch.y+(dy/mag)*8-10,{size:7,color:'#ffedbd',bg:'#3d3326ee',pad:5});hitAccessories.push({id:s.id,x:q.x,y:q.y,r:22});
    }
   }
  function drawAppliance(s){const at=s.end,dir=directions[s.dir]||[1,0,0],offset=Math.abs(dir[0])>.01?[0,0,1]:[1,0,0];

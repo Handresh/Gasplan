@@ -11,6 +11,9 @@
 /src/view/*
   Content-Type: text/javascript; charset=utf-8
 
+/src/vendor/*
+  Content-Type: text/javascript; charset=utf-8
+
 /src/export/*
   Content-Type: text/javascript; charset=utf-8
 

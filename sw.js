@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'gasplan3d-v0.3.8-9a8bb114';
+const CACHE_NAME = 'gasplan3d-v0.3.8-85cc6dea';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -17,8 +17,10 @@ const PRECACHE_ASSETS = [
   './src/engineering/pipe-catalog.js',
   './src/engineering/hydraulics.js',
   './src/assets/regulador-45kg-data.js',
+  './src/vendor/three.min.js',
   './src/view/regulator-model.js',
   './src/view/scene.js',
+  './src/view/scene-three.js',
   './src/export/sheet-svg.js',
   './src/export/cad-dxf.js',
   './src/export/pdf.js',

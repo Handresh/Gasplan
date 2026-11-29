@@ -758,6 +758,11 @@ summary { font-weight: 650; }
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 14 10 14 10 20'/%3E%3Cpolyline points='20 10 14 10 14 4'/%3E%3Cline x1='14' y1='10' x2='21' y2='3'/%3E%3Cline x1='3' y1='21' x2='10' y2='14'/%3E%3C/svg%3E");
   }
   .viewer { height: clamp(220px, 34dvh, 290px); margin-inline: 8px; }
+  .model-panel:not(.viewer-expanded) #scene { touch-action: pan-y; cursor: default; }
+  .model-panel:not(.viewer-expanded) #scene:active { cursor: default; }
+  .model-panel:not(.viewer-expanded) .viewer-tools { display: none; }
+  .model-panel:not(.viewer-expanded) #resetCamera { display: none; }
+  .model-panel.viewer-expanded #scene { touch-action: none; cursor: grab; }
   .viewer-footer { padding: 8px 12px 10px; }
   .legend { gap: 4px 10px; font-size: 11px; }
   .viewer-help { margin-top: 5px; font-size: 11px; }

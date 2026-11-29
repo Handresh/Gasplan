@@ -472,12 +472,21 @@
  mobileTabs?.querySelectorAll('[data-mobile-tab]').forEach(button=>button.addEventListener('click',()=>setMobileTab(button.dataset.mobileTab)));
  if(actionsMenu){
   syncActionsMenuForViewport();
-  mobileQuery?.addEventListener?.('change',syncActionsMenuForViewport);
+  mobileQuery?.addEventListener?.('change',()=>{syncActionsMenuForViewport();syncViewerInteractionMode();drawScene()});
   actionsMenu.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{if(isCompactMobile())actionsMenu.open=false}));
   document.addEventListener('click',e=>{if(isCompactMobile()&&actionsMenu.open&&!actionsMenu.contains(e.target))actionsMenu.open=false});
  }
  function handleSceneSelect(id,subsegmentId=null){selectSegment(id,subsegmentId);if(isCompactMobile())setMobileTab('editar')}
- const scene=createScene({getProject:()=>data,getSimulation:()=>cache,getSelected:()=>selected,getSelectedSubsegment:()=>selectedSubsegmentId,getPage:()=>page,onSelect:handleSceneSelect,pressureStatus,applianceName,diaLabel});
+ const modelPanel=document.querySelector('.model-panel'),expandBtn=$('toggleViewerExpand');
+ const isMobileViewerLocked=()=>isCompactMobile()&&!modelPanel?.classList.contains('viewer-expanded');
+ function syncViewerInteractionMode(){
+  const help=$('viewerHelp');
+  if(!help)return;
+  help.textContent=isMobileViewerLocked()
+   ?'Vista estática de toda la red. Toca una tubería para editarla o pulsa Expandir para mover y acercar el modelo 3D.'
+   :'Arrastra con un dedo para girar, pellizca o arrastra con dos dedos para acercar y desplazar, y toca una tubería para editarla. Doble clic o doble toque fija el centro de giro.';
+ }
+ const scene=createScene({getProject:()=>data,getSimulation:()=>cache,getSelected:()=>selected,getSelectedSubsegment:()=>selectedSubsegmentId,getPage:()=>page,onSelect:handleSceneSelect,pressureStatus,applianceName,diaLabel,isNavigationLocked:isMobileViewerLocked});
  const {drawScene}=scene;
  function syncSourceCylinderButton(){const button=$('toggleSourceCylinders');if(!button)return;const visible=scene.areSourceCylindersVisible(),hasCylinders=Number(data.sourceAssembly?.cylinderCount)>0;button.hidden=!hasCylinders;button.textContent=visible?'Ocultar cilindros':'Mostrar cilindros';button.setAttribute('aria-pressed',String(visible));button.title=visible?'Ocultar cilindros de gas en el visor 3D':'Mostrar cilindros de gas en el visor 3D'}
  $('toggleSourceCylinders').onclick=()=>{scene.setSourceCylindersVisible(!scene.areSourceCylindersVisible());syncSourceCylinderButton()};
@@ -704,13 +713,14 @@
  $('undoBtn')?.addEventListener('click',handleUndo);
  $('redoBtn')?.addEventListener('click',handleRedo);
 
- const modelPanel=document.querySelector('.model-panel'),expandBtn=$('toggleViewerExpand');
  function setViewerExpanded(expanded){
   if(!modelPanel||!expandBtn)return;
   modelPanel.classList.toggle('viewer-expanded',expanded);
   document.body.classList.toggle('viewer-lock',expanded);
   expandBtn.setAttribute('aria-pressed',String(expanded));
   expandBtn.textContent=expanded?'Salir':'Expandir';
+  syncViewerInteractionMode();
+  if(!expanded&&isCompactMobile())scene.resetCamera(false);
   requestAnimationFrame(drawScene);
  }
  expandBtn?.addEventListener('click',()=>setViewerExpanded(!modelPanel.classList.contains('viewer-expanded')));
@@ -785,5 +795,5 @@
   else if(((key==='y'&&!e.shiftKey)||(key==='z'&&e.shiftKey))&&history.canRedo()){e.preventDefault();handleRedo()}
  });
 
- syncSettings();initVentFields();refresh();initializing=false;syncHistoryButtons();updateNetworkStatus();if(recoveredDraft)toast('Borrador local recuperado automáticamente');window.addEventListener('resize',()=>requestAnimationFrame(drawScene));
+ syncSettings();initVentFields();refresh();syncViewerInteractionMode();initializing=false;syncHistoryButtons();updateNetworkStatus();if(recoveredDraft)toast('Borrador local recuperado automáticamente');window.addEventListener('resize',()=>requestAnimationFrame(drawScene));
 })();

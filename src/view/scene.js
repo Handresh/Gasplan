@@ -17,17 +17,18 @@
   }
 })(globalThis, function (network, sourceAssemblyApi, regulatorModel, options, fittingCatalog) {
   'use strict';
-  const {getProject,getSimulation,getSelected,getSelectedSubsegment=()=>null,getPage,onSelect,pressureStatus=()=> 'yellow'} = options;
+  const {getProject,getSimulation,getSelected,getSelectedSubsegment=()=>null,getPage,onSelect,pressureStatus=()=> 'yellow',isNavigationLocked=()=>false} = options;
   const {directions,teeCount} = network;
   const {applianceName,diaLabel} = options;
   const $ = id => document.getElementById(id);
   const format = (n,k=1) => Number(n).toLocaleString('es-CL',{minimumFractionDigits:k,maximumFractionDigits:k});
   const REGULATOR_HEIGHT_M=.15;
   const MAX_CAMERA_ZOOM=16;
+  const DEFAULT_CAMERA={yaw:-.64,pitch:.68,zoom:1,target:null};
   let data,cache,selected,selectedSubsegment,page;
-  let camera={yaw:-.64,pitch:.68,zoom:1,target:null},sourceCylindersVisible=true;
+  let camera={...DEFAULT_CAMERA},sourceCylindersVisible=true;
   let modelLabelsVisible=true;
-  function resetCamera(render=true){camera={yaw:-.64,pitch:.68,zoom:1,target:null};if(render)drawScene()}
+  function resetCamera(render=true){camera={...DEFAULT_CAMERA};if(render)drawScene()}
  // Lienzo 3D autocontenido: proyección geométrica de segmentos en el espacio, sin librerías externas.
  const canvas=$('scene'),ctx=canvas.getContext('2d');let cw=100,ch=100,scale=30,cen=[0,0,0],origin=[0,0];
  let pointMap=[],hitAccessories=[],regulatorGeometry=null,regulatorGeometryLoading=false,regulatorGeometryFailed=false;
@@ -302,7 +303,7 @@
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='750 10px system-ui,-apple-system,Segoe UI,sans-serif';ctx.fillStyle=isSelected?'#f0feff':'#b8d9e7';ctx.fillText(id,x,y-9);
   ctx.font='700 11px system-ui,-apple-system,Segoe UI,sans-serif';ctx.fillStyle=isSelected?'#9af7fd':'#72deee';ctx.fillText(diam,x,y+9);ctx.restore();
  }
- function drawScene(){data=getProject();cache=getSimulation();selected=getSelected();selectedSubsegment=getSelectedSubsegment();page=getPage();if(page!=='modelo')return;const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const dpr=Math.min(2,window.devicePixelRatio||1);const w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}cw=rect.width;ch=rect.height;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
+ function drawScene(){data=getProject();cache=getSimulation();selected=getSelected();selectedSubsegment=getSelectedSubsegment();page=getPage();if(page!=='modelo')return;if(isNavigationLocked()){camera={...DEFAULT_CAMERA}}const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const dpr=Math.min(2,window.devicePixelRatio||1);const w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}cw=rect.width;ch=rect.height;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
    const supplyLayout=sourceAssemblyApi.layout(data.sourceAssembly),floor=sourceAssemblyApi.floorLevel(supplyLayout);
    const floorAnchor=supplyLayout.regulators[0]?.point||[0,0,0];
    const assemblyPoints=sourceCylindersVisible?supplyLayout.points:supplyLayout.pointsWithoutCylinders;
@@ -343,13 +344,13 @@
  function hitSegment(x,y,isTouch=false){const bonus=isTouch?8:0;for(const hit of [...hitAccessories].reverse())if(Math.hypot(hit.x-x,hit.y-y)<hit.r+bonus)return {id:hit.id,subsegmentId:null};let best=null,bestDist=isTouch?32:22;for(const entry of pointMap){let {a,b}=entry,dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/l2)):0,dd=Math.hypot(x-a.x-t*dx,y-a.y-t*dy);if(dd<bestDist){bestDist=dd;best=entry}}return best?{id:best.id,subsegmentId:best.subsegmentId}:null}
  function panScreen(dx,dy){const focus=camera.target||cen,{right,down}=viewBasis();camera.target=focus.map((value,index)=>value-right[index]*(dx/scale)-down[index]*(dy/scale))}
  let pointers=new Map(),lastPoint=null,downPoint=null,dragged=false,pinchDist=0,lastPinchCenter=null,multiTouchGesture=false;
- canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPoint={x:e.clientX,y:e.clientY};downPoint={x:e.clientX,y:e.clientY};if(pointers.size===1){dragged=false;multiTouchGesture=false}if(pointers.size===2){const p=[...pointers.values()];pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);lastPinchCenter={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};multiTouchGesture=true;dragged=true}});
- canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const p=pointers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(downPoint&&Math.abs(e.clientX-downPoint.x)+Math.abs(e.clientY-downPoint.y)>7)dragged=true;if(pointers.size===2){const arr=[...pointers.values()],d=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y),rect=canvas.getBoundingClientRect(),center={x:(arr[0].x+arr[1].x)/2,y:(arr[0].y+arr[1].y)/2};multiTouchGesture=true;if(lastPinchCenter)panScreen(center.x-lastPinchCenter.x,center.y-lastPinchCenter.y);if(pinchDist>0&&d>0)zoomAt(center.x-rect.left,center.y-rect.top,d/pinchDist);else drawScene();pinchDist=d;lastPinchCenter=center}else if(pointers.size===1&&!multiTouchGesture){camera.yaw-=dx*.007;camera.pitch=Math.min(1.35,Math.max(.12,camera.pitch+dy*.005));drawScene()}});
- canvas.addEventListener('pointerup',e=>{const rect=canvas.getBoundingClientRect();if(pointers.size===1&&!dragged&&!multiTouchGesture){const hit=hitSegment(e.clientX-rect.left,e.clientY-rect.top,e.pointerType==='touch');if(hit)onSelect(hit.id,hit.subsegmentId)}pointers.delete(e.pointerId);if(pointers.size<2){pinchDist=0;lastPinchCenter=null}if(!pointers.size)multiTouchGesture=false});
- canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2){pinchDist=0;lastPinchCenter=null}if(!pointers.size)multiTouchGesture=false});
- canvas.addEventListener('wheel',e=>{e.preventDefault();const rect=canvas.getBoundingClientRect();zoomAt(e.clientX-rect.left,e.clientY-rect.top,e.deltaY>0?.9:1.1)},{passive:false});canvas.addEventListener('dblclick',e=>{const rect=canvas.getBoundingClientRect();setOrbitCenter(e.clientX-rect.left,e.clientY-rect.top)});
+ canvas.addEventListener('pointerdown',e=>{if(isNavigationLocked()){downPoint={x:e.clientX,y:e.clientY};dragged=false;multiTouchGesture=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});return}canvas.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPoint={x:e.clientX,y:e.clientY};downPoint={x:e.clientX,y:e.clientY};if(pointers.size===1){dragged=false;multiTouchGesture=false}if(pointers.size===2){const p=[...pointers.values()];pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);lastPinchCenter={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};multiTouchGesture=true;dragged=true}});
+ canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;if(isNavigationLocked()){if(downPoint&&Math.abs(e.clientX-downPoint.x)+Math.abs(e.clientY-downPoint.y)>7)dragged=true;return}const p=pointers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(downPoint&&Math.abs(e.clientX-downPoint.x)+Math.abs(e.clientY-downPoint.y)>7)dragged=true;if(pointers.size===2){const arr=[...pointers.values()],d=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y),rect=canvas.getBoundingClientRect(),center={x:(arr[0].x+arr[1].x)/2,y:(arr[0].y+arr[1].y)/2};multiTouchGesture=true;if(lastPinchCenter)panScreen(center.x-lastPinchCenter.x,center.y-lastPinchCenter.y);if(pinchDist>0&&d>0)zoomAt(center.x-rect.left,center.y-rect.top,d/pinchDist);else drawScene();pinchDist=d;lastPinchCenter=center}else if(pointers.size===1&&!multiTouchGesture){camera.yaw-=dx*.007;camera.pitch=Math.min(1.35,Math.max(.12,camera.pitch+dy*.005));drawScene()}});
+ canvas.addEventListener('pointerup',e=>{const rect=canvas.getBoundingClientRect();if(pointers.size===1&&!dragged&&!multiTouchGesture){const hit=hitSegment(e.clientX-rect.left,e.clientY-rect.top,e.pointerType==='touch');if(hit)onSelect(hit.id,hit.subsegmentId)}pointers.delete(e.pointerId);if(pointers.size<2){pinchDist=0;lastPinchCenter=null}if(!pointers.size){multiTouchGesture=false;downPoint=null}});
+ canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2){pinchDist=0;lastPinchCenter=null}if(!pointers.size){multiTouchGesture=false;downPoint=null}});
+ canvas.addEventListener('wheel',e=>{if(isNavigationLocked())return;e.preventDefault();const rect=canvas.getBoundingClientRect();zoomAt(e.clientX-rect.left,e.clientY-rect.top,e.deltaY>0?.9:1.1)},{passive:false});canvas.addEventListener('dblclick',e=>{if(isNavigationLocked())return;const rect=canvas.getBoundingClientRect();setOrbitCenter(e.clientX-rect.left,e.clientY-rect.top)});
  if(typeof window!=='undefined'&&typeof window.ResizeObserver==='function'){new window.ResizeObserver(()=>drawScene()).observe(canvas)}
- $('resetCamera').onclick=()=>resetCamera();$('zoomIn').onclick=()=>zoomAt(origin[0],origin[1],1.2);$('zoomOut').onclick=()=>zoomAt(origin[0],origin[1],1/1.2);
+ $('resetCamera').onclick=()=>{if(!isNavigationLocked())resetCamera()};$('zoomIn').onclick=()=>{if(!isNavigationLocked())zoomAt(origin[0],origin[1],1.2)};$('zoomOut').onclick=()=>{if(!isNavigationLocked())zoomAt(origin[0],origin[1],1/1.2)};
  const labelsButton=$('toggleModelLabels');
  labelsButton.onclick=()=>{
   modelLabelsVisible=!modelLabelsVisible;

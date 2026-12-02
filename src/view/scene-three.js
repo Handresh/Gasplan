@@ -65,6 +65,7 @@
   let cw = 320;
   let ch = 240;
   let sceneCen = new THREE.Vector3(0, 0, 0);
+  let currentFloor = 0;
   let fitSpanY = 4;
   let currentPoints = [[0, 0, 0]];
   let lastBuildKey = '';
@@ -135,11 +136,47 @@
   const cam = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.05, 180);
 
   // Materiales compartidos reutilizables
+  function createValveBrassTexture() {
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const g2 = c.getContext('2d');
+    if (!g2) return null;
+    const grad = g2.createLinearGradient(0, 0, 128, 0);
+    grad.addColorStop(0, '#c29234');
+    grad.addColorStop(0.35, '#e8bf62');
+    grad.addColorStop(0.68, '#d4a23d');
+    grad.addColorStop(1, '#b58429');
+    g2.fillStyle = grad;
+    g2.fillRect(0, 0, 128, 128);
+    // Patrón de micro-orificios escalonados característico del vástago de válvula
+    g2.fillStyle = '#2c1e07';
+    const rows = [22, 42, 62, 82, 102];
+    rows.forEach((y, rIdx) => {
+      const offset = (rIdx % 2) * 16;
+      for (let x = 10 + offset; x < 126; x += 32) {
+        g2.beginPath();
+        g2.arc(x, y, 4.2, 0, Math.PI * 2);
+        g2.fill();
+      }
+    });
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.repeat.set(2, 1);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+  const valvePerforatedTex = createValveBrassTexture();
+
   const MAT = {
     steelBase: new THREE.MeshStandardMaterial({ color: '#3a444a', roughness: 0.55, metalness: 0.72 }),
-    cylinderPaint: new THREE.MeshPhysicalMaterial({ color: '#eab026', roughness: 0.24, metalness: 0.20, clearcoat: 0.75, clearcoatRoughness: 0.16 }),
-    weldBand: new THREE.MeshStandardMaterial({ color: '#b48016', roughness: 0.44, metalness: 0.45 }),
-    brass: new THREE.MeshStandardMaterial({ color: '#d4a644', roughness: 0.26, metalness: 0.88 }),
+    baseShadow: new THREE.MeshStandardMaterial({ color: '#0c1113', roughness: 0.96, metalness: 0.04 }),
+    cylinderPaint: new THREE.MeshPhysicalMaterial({ color: '#f2b71d', roughness: 0.17, metalness: 0.14, clearcoat: 0.88, clearcoatRoughness: 0.11 }),
+    weldBand: new THREE.MeshStandardMaterial({ color: '#c48d16', roughness: 0.34, metalness: 0.25 }),
+    brass: new THREE.MeshStandardMaterial({ color: '#d8a944', roughness: 0.22, metalness: 0.90 }),
+    valveStemBrass: new THREE.MeshStandardMaterial({ color: '#ffffff', map: valvePerforatedTex, roughness: 0.32, metalness: 0.82 }),
     copper: new THREE.MeshStandardMaterial({ color: '#c87e4b', roughness: 0.25, metalness: 0.86 }),
     supplyPipe: new THREE.MeshStandardMaterial({ color: '#d0ad58', roughness: 0.28, metalness: 0.84 }),
     braidedHose: new THREE.MeshStandardMaterial({ color: '#b8a278', roughness: 0.36, metalness: 0.76 }),
@@ -163,30 +200,198 @@
     hitInvisible: new THREE.MeshBasicMaterial({ visible: false })
   };
 
-  // Geometrías compartidas del cilindro GLP de 45 kg (reutilizadas)
+  // Geometrías de alta resolución del cilindro GLP de 45 kg (estilo referencia, amarillo brillante)
   const CYL_H = 1.35;
   const CYL_R = 0.19;
+  const smoothstep = (a, b, x) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const angDist = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+
+  function buildScallopedSkirtGeometry(rOut, rIn, yBottom, yMinTop, yMaxTop, lobes = 6, segs = 96) {
+    const positions = [];
+    const normals = [];
+    const pushQuad = (a, b, c, d, na, nb, nc, nd) => {
+      positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+      normals.push(...na, ...nb, ...nc, ...na, ...nc, ...nd);
+    };
+    const topAt = ang => {
+      const notch = Math.pow(Math.max(0, Math.cos((lobes * ang) / 2)), 2.2);
+      return yMaxTop - (yMaxTop - yMinTop) * notch;
+    };
+    const pt = (r, y, ang) => [Math.cos(ang) * r, y, Math.sin(ang) * r];
+    for (let i = 0; i < segs; i++) {
+      const t0 = (2 * Math.PI * i) / segs;
+      const t1 = (2 * Math.PI * (i + 1)) / segs;
+      const yt0 = topAt(t0), yt1 = topAt(t1);
+      const oB0 = pt(rOut, yBottom, t0), oB1 = pt(rOut, yBottom, t1);
+      const oT0 = pt(rOut, yt0, t0), oT1 = pt(rOut, yt1, t1);
+      const iB0 = pt(rIn, yBottom, t0), iB1 = pt(rIn, yBottom, t1);
+      const iT0 = pt(rIn, yt0, t0), iT1 = pt(rIn, yt1, t1);
+
+      const nO0 = [Math.cos(t0), 0, Math.sin(t0)], nO1 = [Math.cos(t1), 0, Math.sin(t1)];
+      const nI0 = [-Math.cos(t0), 0, -Math.sin(t0)], nI1 = [-Math.cos(t1), 0, -Math.sin(t1)];
+      const nUp = [0, 1, 0], nDn = [0, -1, 0];
+
+      pushQuad(oB1, oB0, oT0, oT1, nO1, nO0, nO0, nO1);
+      pushQuad(iB0, iB1, iT1, iT0, nI0, nI1, nI1, nI0);
+      pushQuad(oT1, oT0, iT0, iT1, nUp, nUp, nUp, nUp);
+      pushQuad(oB0, oB1, iB1, iB0, nDn, nDn, nDn, nDn);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    return geo;
+  }
+
+  function buildContinuousCollarGeometry(rOut, rIn, yBot, segs = 120) {
+    const positions = [];
+    const normals = [];
+    const pushTri = (a, b, c, na, nb, nc) => {
+      positions.push(...a, ...b, ...c);
+      normals.push(...na, ...nb, ...nc);
+    };
+    const pushQuad = (a, b, c, d, na, nb, nc, nd) => {
+      pushTri(a, b, c, na, nb, nc);
+      pushTri(a, c, d, na, nc, nd);
+    };
+    const pushFlatQuad = (a, b, c, d) => {
+      const n = new THREE.Vector3(...b).sub(new THREE.Vector3(...a))
+        .cross(new THREE.Vector3(...c).sub(new THREE.Vector3(...a))).normalize();
+      const na = [n.x, n.y, n.z];
+      pushQuad(a, b, c, d, na, na, na, na);
+    };
+    const pt = (r, y, ang) => [Math.cos(ang) * r, y, Math.sin(ang) * r];
+
+    // Frente abierto en U centrado en +Z (PI/2), orejas altas a los costados, espalda curva atrás
+    const topAt = ang => {
+      const dFront = angDist(ang, Math.PI / 2);
+      const frontRise = smoothstep(0.38, 0.80, dFront);
+      const backDrop = smoothstep(2.02, 2.52, dFront);
+      return CYL_H * (0.868 + 0.132 * frontRise - 0.048 * backDrop);
+    };
+
+    const holeCenterY = CYL_H * 0.934;
+    const holeHalfW = 0.25;
+    const holeHalfH = CYL_H * 0.024;
+    const holeAt = ang => {
+      const dEar = Math.min(angDist(ang, 0), angDist(ang, Math.PI));
+      if (dEar >= holeHalfW) return null;
+      const u = dEar / holeHalfW;
+      const h = holeHalfH * Math.sqrt(Math.max(0, 1 - u * u));
+      return { yB: holeCenterY - h, yT: holeCenterY + h };
+    };
+
+    const addCurvedBand = (t0, t1, yB0, yB1, yT0, yT1, capTop, capBot) => {
+      const oB0 = pt(rOut, yB0, t0), oB1 = pt(rOut, yB1, t1);
+      const oT0 = pt(rOut, yT0, t0), oT1 = pt(rOut, yT1, t1);
+      const iB0 = pt(rIn, yB0, t0), iB1 = pt(rIn, yB1, t1);
+      const iT0 = pt(rIn, yT0, t0), iT1 = pt(rIn, yT1, t1);
+      const nO0 = [Math.cos(t0), 0, Math.sin(t0)], nO1 = [Math.cos(t1), 0, Math.sin(t1)];
+      const nI0 = [-Math.cos(t0), 0, -Math.sin(t0)], nI1 = [-Math.cos(t1), 0, -Math.sin(t1)];
+      pushQuad(oB1, oB0, oT0, oT1, nO1, nO0, nO0, nO1);
+      pushQuad(iB0, iB1, iT1, iT0, nI0, nI1, nI1, nI0);
+      if (capTop) pushFlatQuad(oT1, oT0, iT0, iT1);
+      if (capBot) pushFlatQuad(oB0, oB1, iB1, iB0);
+    };
+
+    for (let i = 0; i < segs; i++) {
+      const t0 = (2 * Math.PI * i) / segs;
+      const t1 = (2 * Math.PI * (i + 1)) / segs;
+      const top0 = topAt(t0), top1 = topAt(t1);
+      const h0 = holeAt((t0 + (2 * Math.PI)) % (2 * Math.PI));
+      const h1 = holeAt((t1 + (2 * Math.PI)) % (2 * Math.PI));
+      const tMid = (t0 + t1) * 0.5;
+      const hMid = holeAt(tMid);
+
+      if (hMid || h0 || h1) {
+        const yHB0 = h0 ? h0.yB : holeCenterY;
+        const yHT0 = h0 ? h0.yT : holeCenterY;
+        const yHB1 = h1 ? h1.yB : holeCenterY;
+        const yHT1 = h1 ? h1.yT : holeCenterY;
+        // Tira inferior bajo el asa (tapa arriba forma el borde curvo inferior del agujero)
+        addCurvedBand(t0, t1, yBot, yBot, yHB0, yHB1, Boolean(h0 || h1), true);
+        // Tira superior sobre el asa (tapa abajo forma el borde curvo superior del agujero)
+        addCurvedBand(t0, t1, yHT0, yHT1, top0, top1, true, Boolean(h0 || h1));
+      } else {
+        addCurvedBand(t0, t1, yBot, yBot, top0, top1, true, true);
+      }
+    }
+
+    const wallGeo = new THREE.BufferGeometry();
+    wallGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    wallGeo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+
+    // Labio superior enrollado siguiendo el contorno continuo topAt(θ)
+    const rimRadius = (rOut + rIn) * 0.5;
+    const rimPts = Array.from({ length: 72 }, (_, i) => {
+      const ang = (2 * Math.PI * i) / 72;
+      return new THREE.Vector3(Math.cos(ang) * rimRadius, topAt(ang), Math.sin(ang) * rimRadius);
+    });
+    const rimCurve = new THREE.CatmullRomCurve3(rimPts, true);
+    const lipGeo = new THREE.TubeGeometry(rimCurve, 108, (rOut - rIn) * 0.62, 10, true);
+
+    return { wallGeo, lipGeo };
+  }
+
   const cylSharedGeos = (() => {
-    const basePts = [
-      [0, 0.004], [CYL_R * 0.82, 0.004], [CYL_R * 0.90, 0.022], [CYL_R * 0.90, 0.090], [CYL_R * 0.78, 0.112], [0, 0.112]
+    const footOut = CYL_R * 0.942;
+    const footIn = footOut - 0.010;
+    const baseSkirt = buildScallopedSkirtGeometry(footOut, footIn, 0.003, CYL_H * 0.092, CYL_H * 0.144, 6, 96);
+
+    // Perfil orgánico con fondo elíptico, cordón inferior/superior integrados y hombro torisférico
+    const profilePts = [];
+    for (let s = 0; s <= 12; s++) {
+      const a = (Math.PI / 2) * (s / 12);
+      profilePts.push([CYL_R * 0.994 * Math.sin(a), CYL_H * (0.172 - 0.100 * Math.cos(a))]);
+    }
+    // Cordón de soldadura inferior continuo (+3.8 mm redondeado)
+    profilePts.push([CYL_R * 1.008, CYL_H * 0.176]);
+    profilePts.push([CYL_R * 1.018, CYL_H * 0.182]);
+    profilePts.push([CYL_R * 1.008, CYL_H * 0.188]);
+    profilePts.push([CYL_R * 0.995, CYL_H * 0.193]);
+    // Tramo cilíndrico recto liso
+    profilePts.push([CYL_R * 0.995, CYL_H * 0.715]);
+    // Cordón de soldadura superior continuo
+    profilePts.push([CYL_R * 1.008, CYL_H * 0.720]);
+    profilePts.push([CYL_R * 1.018, CYL_H * 0.726]);
+    profilePts.push([CYL_R * 1.008, CYL_H * 0.732]);
+    profilePts.push([CYL_R * 0.994, CYL_H * 0.736]);
+    // Domo superior curvo suave hasta el jefe de válvula
+    for (let s = 1; s <= 14; s++) {
+      const a = (Math.PI / 2) * (s / 14);
+      const r = CYL_R * 0.994 * Math.cos(a);
+      const y = CYL_H * (0.736 + 0.146 * Math.sin(a));
+      if (r >= 0.032) profilePts.push([r, y]);
+    }
+    profilePts.push([0.032, CYL_H * 0.884]);
+    profilePts.push([0.032, CYL_H * 0.893]);
+    profilePts.push([0, CYL_H * 0.893]);
+    const body = new THREE.LatheGeometry(profilePts.map(([x, y]) => new THREE.Vector2(x, y)), 64);
+
+    // Válvula de bronce: cuello vertical perforado + corona acampanada superior
+    const stemBodyPts = [
+      [0, CYL_H * 0.908], [0.0155, CYL_H * 0.908], [0.0155, CYL_H * 0.950], [0, CYL_H * 0.950]
     ].map(([x, y]) => new THREE.Vector2(x, y));
-    const bodyPts = [
-      [0, 0.072], [CYL_R * 0.50, 0.072], [CYL_R * 0.74, 0.102], [CYL_R * 0.90, 0.152],
-      [CYL_R * 0.97, 0.218], [CYL_R * 0.995, 0.292], [CYL_R * 0.995, CYL_H * 0.725],
-      [CYL_R * 0.985, CYL_H * 0.770], [CYL_R * 0.91, CYL_H * 0.812], [CYL_R * 0.78, CYL_H * 0.848],
-      [CYL_R * 0.60, CYL_H * 0.875], [CYL_R * 0.40, CYL_H * 0.892], [CYL_R * 0.22, CYL_H * 0.896], [0, CYL_H * 0.896]
+    const valveCrownPts = [
+      [0, CYL_H * 0.948], [0.015, CYL_H * 0.948], [0.020, CYL_H * 0.956],
+      [0.032, CYL_H * 0.969], [0.032, CYL_H * 0.977], [0.022, CYL_H * 0.979], [0, CYL_H * 0.979]
     ].map(([x, y]) => new THREE.Vector2(x, y));
+
+    const rColOut = CYL_R * 0.56;
+    const rColIn = rColOut - 0.010;
+    const { wallGeo: collarWall, lipGeo: collarLip } = buildContinuousCollarGeometry(rColOut, rColIn, CYL_H * 0.838, 120);
+
     return {
-      base: new THREE.LatheGeometry(basePts, 36),
-      body: new THREE.LatheGeometry(bodyPts, 42),
-      weld: new THREE.TorusGeometry(CYL_R * 0.996, 0.006, 8, 42),
-      collar: new THREE.TorusGeometry(CYL_R * 0.44, 0.017, 12, 36),
-      post: new THREE.BoxGeometry(0.036, CYL_H * 0.108, 0.018),
-      valveNeck: new THREE.CylinderGeometry(0.022, 0.027, 0.074, 14),
-      valveHex: new THREE.CylinderGeometry(0.030, 0.030, 0.038, 6),
-      wheelStem: new THREE.CylinderGeometry(0.009, 0.009, 0.030, 10),
-      wheel: new THREE.TorusGeometry(0.036, 0.009, 8, 22),
-      wheelHub: new THREE.CylinderGeometry(0.015, 0.015, 0.014, 10)
+      baseSkirt,
+      baseShadowDisc: new THREE.CylinderGeometry(CYL_R * 0.91, CYL_R * 0.92, CYL_H * 0.040, 32),
+      body,
+      collarWall,
+      collarLip,
+      valveHexBase: new THREE.CylinderGeometry(0.025, 0.025, 0.024, 6),
+      valveStem: new THREE.LatheGeometry(stemBodyPts, 28),
+      valveCrown: new THREE.LatheGeometry(valveCrownPts, 28)
     };
   })();
 
@@ -446,53 +651,59 @@
     const baseY = cylinder.center[1] - cylinder.height / 2;
     g.position.set(cylinder.center[0], baseY, cylinder.center[2]);
 
-    const addPart = (geo, mat, pos = null, rot = null) => {
+    const addPart = (geo, mat, pos = null, rot = null, parent = g) => {
       const m = new THREE.Mesh(geo, mat);
       if (pos) m.position.set(...pos);
       if (rot) m.rotation.set(...rot);
       m.castShadow = true;
       m.receiveShadow = true;
-      g.add(m);
+      parent.add(m);
       return m;
     };
 
-    addPart(cylSharedGeos.base, MAT.steelBase);
+    // Faldón inferior continuo con escotes curvos + cuerpo con cordones de soldadura integrados
+    addPart(cylSharedGeos.baseSkirt, MAT.cylinderPaint);
+    addPart(cylSharedGeos.baseShadowDisc, MAT.baseShadow, [0, CYL_H * 0.108, 0]);
     addPart(cylSharedGeos.body, MAT.cylinderPaint);
-    addPart(cylSharedGeos.weld, MAT.weldBand, [0, CYL_H * 0.455, 0], [Math.PI / 2, 0, 0]);
-    addPart(cylSharedGeos.collar, MAT.cylinderPaint, [0, CYL_H * 0.985, 0], [Math.PI / 2, 0, 0]);
 
-    for (let i = 0; i < 3; i++) {
-      const ang = (i * 2 * Math.PI) / 3 + 0.35;
-      addPart(cylSharedGeos.post, MAT.cylinderPaint, [Math.cos(ang) * CYL_R * 0.43, CYL_H * 0.93, Math.sin(ang) * CYL_R * 0.43], [0, -ang, 0]);
-    }
+    // Válvula de bronce detallada (base hexagonal, cuello con perforaciones, corona acampanada)
+    addPart(cylSharedGeos.valveHexBase, MAT.brass, [0, CYL_H * 0.898, 0]);
+    addPart(cylSharedGeos.valveStem, MAT.valveStemBrass);
+    addPart(cylSharedGeos.valveCrown, MAT.brass);
 
-    addPart(cylSharedGeos.valveNeck, MAT.brass, [0, CYL_H * 0.925, 0]);
-    addPart(cylSharedGeos.valveHex, MAT.brass, [0, CYL_H * 0.955, 0]);
-    addPart(cylSharedGeos.wheelStem, MAT.brass, [0, CYL_H * 0.982, 0]);
-    addPart(cylSharedGeos.wheel, MAT.darkRubber, [0, CYL_H * 0.996, 0], [Math.PI / 2, 0, 0]);
-    addPart(cylSharedGeos.wheelHub, MAT.brass, [0, CYL_H * 0.996, 0]);
-
-    const valveLocal = new THREE.Vector3(0, CYL_H * 0.956, 0);
+    const valveLocal = new THREE.Vector3(0, CYL_H * 0.930, 0);
     const valveWorld = valveLocal.clone().add(g.position);
     const toRegHoriz = new THREE.Vector3(regulatorPoint[0] - valveWorld.x, 0, regulatorPoint[2] - valveWorld.z);
     if (toRegHoriz.lengthSq() < 1e-6) toRegHoriz.set(0, 0, 1);
     else toRegHoriz.normalize();
 
-    const nozzle = addHexNut(g, 0.018, 0.040, MAT.brass);
-    nozzle.position.set(toRegHoriz.x * 0.038, CYL_H * 0.956, toRegHoriz.z * 0.038);
+    // Collarín protector estampado continuo con rebaje en U frontal y labio enrollado
+    const collarGroup = new THREE.Group();
+    collarGroup.rotation.y = Math.atan2(toRegHoriz.x, toRegHoriz.z);
+    addPart(cylSharedGeos.collarWall, MAT.cylinderPaint, null, null, collarGroup);
+    addPart(cylSharedGeos.collarLip, MAT.cylinderPaint, null, null, collarGroup);
+    g.add(collarGroup);
+
+    const nozzle = addHexNut(g, 0.016, 0.038, MAT.brass);
+    nozzle.position.set(toRegHoriz.x * 0.030, CYL_H * 0.930, toRegHoriz.z * 0.030);
     alignToDirection(nozzle, toRegHoriz);
     worldGroup.add(g);
 
-    // Flexible curvo hasta el regulador
-    const startW = valveWorld.clone().addScaledVector(toRegHoriz, 0.056);
+    // Flexible curvo hasta el regulador con casquillos de prensa en ambos extremos
+    const startW = valveWorld.clone().addScaledVector(toRegHoriz, 0.048);
     const sideBack = toRegHoriz.clone().negate();
     const endW = new THREE.Vector3(...regulatorPoint).addScaledVector(sideBack, 0.052).add(new THREE.Vector3(0, 0.025, 0));
-    const midA = startW.clone().lerp(endW, 0.38).add(new THREE.Vector3(0, 0.16, 0));
-    const midB = startW.clone().lerp(endW, 0.72).add(new THREE.Vector3(0, 0.09, 0));
+    const midA = startW.clone().lerp(endW, 0.38).add(new THREE.Vector3(0, 0.14, 0));
+    const midB = startW.clone().lerp(endW, 0.72).add(new THREE.Vector3(0, 0.08, 0));
     const curve = new THREE.CatmullRomCurve3([startW, midA, midB, endW]);
-    const hose = new THREE.Mesh(trackGeo(new THREE.TubeGeometry(curve, 18, 0.011, 8, false)), MAT.braidedHose);
+    const hose = new THREE.Mesh(trackGeo(new THREE.TubeGeometry(curve, 22, 0.011, 10, false)), MAT.braidedHose);
     hose.castShadow = true;
     worldGroup.add(hose);
+
+    const ferruleStart = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.014, 0.014, 0.024, 12)), MAT.chrome);
+    ferruleStart.position.copy(startW);
+    alignToDirection(ferruleStart, midA.clone().sub(startW));
+    worldGroup.add(ferruleStart);
 
     const endNut = addHexNut(worldGroup, 0.017, 0.030, MAT.brass);
     endNut.position.copy(endW);
@@ -710,6 +921,7 @@
 
     const supplyLayout = sourceAssemblyApi.layout(data.sourceAssembly);
     const floor = sourceAssemblyApi.floorLevel(supplyLayout);
+    currentFloor = floor;
     const floorAnchor = supplyLayout.regulators[0]?.point || [0, 0, 0];
     const assemblyPoints = sourceCylindersVisible ? supplyLayout.points : supplyLayout.pointsWithoutCylinders;
 
@@ -876,15 +1088,18 @@
     cam.lookAt(focus);
     cam.updateMatrixWorld();
 
-    // Calcular encuadre ortográfico automático de todos los puntos en el plano de cámara
-    const inv = cam.matrixWorldInverse;
+    // Calcular encuadre ortográfico automático alrededor del centro de la red (independiente de focus al orbitar/panear)
+    const rightAxis = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).normalize();
+    const upAxisCam = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
     let extX = 1.6;
     let extY = 1.6;
     const v = new THREE.Vector3();
     for (const p of currentPoints) {
-      v.set(p[0], p[1], p[2]).applyMatrix4(inv);
-      if (Math.abs(v.x) > extX) extX = Math.abs(v.x);
-      if (Math.abs(v.y) > extY) extY = Math.abs(v.y);
+      v.set(p[0] - sceneCen.x, p[1] - sceneCen.y, p[2] - sceneCen.z);
+      const px = Math.abs(v.dot(rightAxis));
+      const py = Math.abs(v.dot(upAxisCam));
+      if (px > extX) extX = px;
+      if (py > extY) extY = py;
     }
 
     const aspect = Math.max(0.3, cw / Math.max(1, ch));
@@ -962,6 +1177,8 @@
 
   function resetCamera(render = true) {
     cameraState = { ...DEFAULT_CAMERA };
+    orbitPivot = null;
+    orbitScreenPos = null;
     if (render) drawScene();
   }
 
@@ -999,22 +1216,32 @@
   }
 
   const raycaster = new THREE.Raycaster();
-  function setOrbitCenter(x, y) {
+  function pickOrbitPoint(x, y) {
     updateCameraTransform();
     const ndc = new THREE.Vector2((x / Math.max(1, cw)) * 2 - 1, -(y / Math.max(1, ch)) * 2 + 1);
     raycaster.setFromCamera(ndc, cam);
-    const hits = raycaster.intersectObjects(pickables, false);
-    if (hits.length) {
-      const p = hits[0].point;
-      cameraState.target = [p.x, p.y, p.z];
-    } else {
-      const focus = new THREE.Vector3(...(cameraState.target || [sceneCen.x, sceneCen.y, sceneCen.z]));
-      const { right, up } = worldBasis();
-      const viewH = fitSpanY / cameraState.zoom;
-      const worldPerPx = viewH / Math.max(1, ch);
-      focus.addScaledVector(right, (x - cw / 2) * worldPerPx).addScaledVector(up, (ch / 2 - y) * worldPerPx);
-      cameraState.target = [focus.x, focus.y, focus.z];
+    const hits = raycaster.intersectObjects(worldGroup.children, true)
+      .filter(h => h.object.isMesh && h.object.material !== MAT.hitInvisible);
+    if (hits.length) return hits[0].point.clone();
+
+    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -currentFloor);
+    const planeHit = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(floorPlane, planeHit)) {
+      const maxReach = Math.max(18, fitSpanY * 1.5);
+      const offset = planeHit.clone().sub(sceneCen);
+      if (offset.length() > maxReach) offset.setLength(maxReach);
+      return sceneCen.clone().add(offset);
     }
+
+    const focus = new THREE.Vector3(...(cameraState.target || [sceneCen.x, sceneCen.y, sceneCen.z]));
+    const { right, up } = worldBasis();
+    const worldPerPx = (fitSpanY / cameraState.zoom) / Math.max(1, ch);
+    return focus.addScaledVector(right, (x - cw / 2) * worldPerPx).addScaledVector(up, (ch / 2 - y) * worldPerPx);
+  }
+
+  function setOrbitCenter(x, y) {
+    const p = pickOrbitPoint(x, y);
+    cameraState.target = [p.x, p.y, p.z];
     drawScene();
   }
 
@@ -1026,13 +1253,15 @@
     return hits.length ? hits[0].object.userData : null;
   }
 
-  // Eventos táctiles y de ratón idénticos a scene.cjs (con bloqueo estático en móvil sin ampliar)
+  // Eventos táctiles y de ratón: girar toma como pivote el punto clicado/tocado
   const pointers = new Map();
   let downPoint = null;
   let dragged = false;
   let pinchDist = 0;
   let lastPinchCenter = null;
   let multiTouchGesture = false;
+  let orbitPivot = null;
+  let orbitScreenPos = null;
 
   canvas.addEventListener('pointerdown', e => {
     if (isNavigationLocked()) {
@@ -1048,6 +1277,11 @@
     if (pointers.size === 1) {
       dragged = false;
       multiTouchGesture = false;
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      orbitPivot = pickOrbitPoint(sx, sy);
+      orbitScreenPos = { x: sx, y: sy };
     }
     if (pointers.size === 2) {
       const p = [...pointers.values()];
@@ -1055,6 +1289,8 @@
       lastPinchCenter = { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 };
       multiTouchGesture = true;
       dragged = true;
+      orbitPivot = null;
+      orbitScreenPos = null;
     }
   });
 
@@ -1083,6 +1319,15 @@
     } else if (pointers.size === 1 && !multiTouchGesture) {
       cameraState.yaw -= dx * 0.007;
       cameraState.pitch = Math.min(1.35, Math.max(0.12, cameraState.pitch + dy * 0.005));
+      if (orbitPivot && orbitScreenPos) {
+        updateCameraTransform();
+        const { right, up } = worldBasis();
+        const worldPerPx = (fitSpanY / cameraState.zoom) / Math.max(1, ch);
+        const offX = (orbitScreenPos.x - cw / 2) * worldPerPx;
+        const offY = (ch / 2 - orbitScreenPos.y) * worldPerPx;
+        const nextFocus = orbitPivot.clone().addScaledVector(right, -offX).addScaledVector(up, -offY);
+        cameraState.target = [nextFocus.x, nextFocus.y, nextFocus.z];
+      }
       drawScene();
     }
   });
@@ -1101,6 +1346,8 @@
     if (!pointers.size) {
       multiTouchGesture = false;
       downPoint = null;
+      orbitPivot = null;
+      orbitScreenPos = null;
     }
   });
 
@@ -1113,6 +1360,8 @@
     if (!pointers.size) {
       multiTouchGesture = false;
       downPoint = null;
+      orbitPivot = null;
+      orbitScreenPos = null;
     }
   });
 

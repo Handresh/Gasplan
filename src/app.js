@@ -484,7 +484,7 @@
   if(!help)return;
   help.textContent=isMobileViewerLocked()
    ?'Vista estática de toda la red. Toca una tubería para editarla o pulsa Expandir para mover y acercar el modelo 3D.'
-   :'Arrastra con un dedo para girar, pellizca o arrastra con dos dedos para acercar y desplazar, y toca una tubería para editarla. Doble clic o doble toque fija el centro de giro.';
+   :'Arrastra desde cualquier punto para girar alrededor de ese lugar; pellizca o arrastra con dos dedos para acercar y desplazar, y toca una tubería para editarla. Doble clic o doble toque centra en ese punto.';
  }
  const sceneOptions={getProject:()=>data,getSimulation:()=>cache,getSelected:()=>selected,getSelectedSubsegment:()=>selectedSubsegmentId,getPage:()=>page,onSelect:handleSceneSelect,pressureStatus,applianceName,diaLabel,isNavigationLocked:isMobileViewerLocked};
  let scene;

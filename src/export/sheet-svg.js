@@ -186,14 +186,18 @@
   const sourceSymbolScale=scale;
   const lineStyle=mode==='plan'?'data-cad-layer="RED_PLANTA"':'data-cad-layer="RED_ISOMETRICA"';
   const legs=[...layout.outlet.legs,...layout.collector,...layout.regulators.flatMap(item=>item.route)];
+  if(layout.isSimplePair&&layout.outlet.testTee&&layout.outlet.testTeePoint&&!layout.outlet.testTeePoint.onRootSegment){
+   legs.push({id:'TP-STUB',start:[0,0,0],end:layout.outlet.testTeePoint.point,dir:'-Y',length:sourceAssemblyApi.SIMPLE_BASTON_STEP_M});
+  }
   for(const leg of legs){const a=xy(leg.start),b=xy(leg.end);if(mode==='plan'&&Math.hypot(a.x-b.x,a.y-b.y)<.01)continue;push(L(a.x,a.y,b.x,b.y,mode==='plan'?2:2.3,'stroke-linecap="round" '+lineStyle))}
   for(const regulator of layout.regulators){
    const p=xy(regulator.point),layer='data-cad-layer="ACCESORIOS"';
-   const regulatorDir=regulator.route.at(-1)?.dir||'+Y';
+   const regulatorLeg=regulator.route.at(-1)||layout.outlet.legs.at(-1);
+   const regulatorDir=regulatorLeg?.dir||'+Y';
    if(mode==='iso')isoPolygon(push,isoCirclePoints(p.x,p.y,7*scale,regulatorDir),'white','ACCESORIOS',1.8*scale);
    else push(C(p.x,p.y,7*scale,'fill="white" stroke="#111" stroke-width="'+(1.8*scale)+'" '+layer));
    const regulatorStem=mode==='iso'?isoDirectionVector(isoCrossDirection(regulatorDir)):{x:0,y:-1};push(L(p.x,p.y,p.x+regulatorStem.x*15*scale,p.y+regulatorStem.y*15*scale,1.5*scale,layer));
-   if(label?.showAccessoryText){const leg=regulator.route.at(-1);label.reserve(p,12*scale);label('REG '+regulator.id,[{point:p,start:xy(leg.start),end:xy(leg.end)}],8)}else if(!label)push(T(p.x+10,p.y-10,regulator.id,9,'class="b" '+layer));
+   if(label?.showAccessoryText){if(regulatorLeg){label.reserve(p,12*scale);label('REG '+regulator.id,[{point:p,start:xy(regulatorLeg.start),end:xy(regulatorLeg.end)}],8)}}else if(!label)push(T(p.x+10,p.y-10,regulator.id,9,'class="b" '+layer));
    for(const cylinder of regulator.cylinders){
     const c=xy(cylinder.center);
     if(mode==='plan'){const edge=xy([cylinder.center[0]+cylinder.radius,cylinder.center[1],cylinder.center[2]]),radius=Math.max(2,Math.hypot(edge.x-c.x,edge.y-c.y));push(C(c.x,c.y,radius,'fill="#f4d56a" stroke="#111" stroke-width="1.2" data-cad-layer="CILINDROS"'))}
@@ -277,7 +281,8 @@
   }
  }
  function exportIsoSvg(data,diaLabel){
-  const topologyData=validateNetwork(data.segments),supplyLayout=sourceAssemblyApi.layout(data.sourceAssembly),tk=isoTools(),{push,T,L,R,C,P,head}=tk;
+  const topologyData=validateNetwork(data.segments),rootSeg=data.segments.find(s=>s.startNode==='A'&&s.from==='ROOT');
+  const supplyLayout=sourceAssemblyApi.layout(data.sourceAssembly,topologyData.routes[rootSeg?.id]),tk=isoTools(),{push,T,L,R,C,P,head}=tk;
   head();const sheet=data.sheet||{},upper=v=>String(v||'').toUpperCase();
   const sumPower=data.segments.reduce((a,s)=>a+(s.applianceConnected?Number(s.powerKw||0):0),0);
   const totalLength=data.segments.reduce((a,s)=>a+Number(s.length||0),0),date=new Date().toLocaleDateString('es-CL');
@@ -286,12 +291,12 @@
 
   // FRANJA SUPERIOR: 1) ISOMÉTRICO (izq) | 2) SIMBOLOGÍA (centro-der) | 3) MEMORIA DE TRAMOS (der)
   push(R(44,44,840,488,'fill="white" stroke="#111" stroke-width="1.4"'));
-  const isoTopology=schematicIsoTopology(data.segments,topologyData),isoArea={x:58,y:56,w:812,h:422,pad:48},isoPoints=[...Object.values(isoTopology.paths).flat(),...supplyLayout.points],xy=isoTransform(isoTopology.pos,isoArea,'iso',isoPoints);
-  const isoLegs=[...Object.values(isoTopology.routes).flat(),...supplyLayout.outlet.legs,...supplyLayout.collector,...supplyLayout.regulators.flatMap(item=>item.route)];
+  const isoTopology=schematicIsoTopology(data.segments,topologyData),isoSupplyLayout=sourceAssemblyApi.layout(data.sourceAssembly,isoTopology.routes[rootSeg?.id]),isoArea={x:58,y:56,w:812,h:422,pad:48},isoPoints=[...Object.values(isoTopology.paths).flat(),...isoSupplyLayout.points],xy=isoTransform(isoTopology.pos,isoArea,'iso',isoPoints);
+  const isoLegs=[...Object.values(isoTopology.routes).flat(),...isoSupplyLayout.outlet.legs,...isoSupplyLayout.collector,...isoSupplyLayout.regulators.flatMap(item=>item.route)];
   const label=isoLabeler(tk,{x:54,y:54,w:820,h:428},isoLegs.map(leg=>({start:xy(leg.start),end:xy(leg.end)})));
   label.symbolScale=.62;
   push('<g id="isometric-network">');
-  sourceAssemblySymbols(push,L,C,T,R,xy,supplyLayout,'iso',label,label.symbolScale);
+  sourceAssemblySymbols(push,L,C,T,R,xy,isoSupplyLayout,'iso',label,label.symbolScale);
   for(const s of data.segments)for(const leg of isoTopology.routes[s.id]){const a=xy(leg.start),b=xy(leg.end);push(L(a.x,a.y,b.x,b.y,2.3,'stroke-linecap="round" data-cad-layer="RED_ISOMETRICA"'))}
   for(const s of data.segments){
    const genericCount=Math.max(0,Math.round(s.valves||0));

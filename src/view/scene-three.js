@@ -201,8 +201,8 @@
   };
 
   // Geometrías de alta resolución del cilindro GLP de 45 kg (estilo referencia, amarillo brillante)
-  const CYL_H = 1.35;
-  const CYL_R = 0.19;
+  const CYL_H = sourceAssemblyApi.CYLINDER_HEIGHT_M;
+  const CYL_R = sourceAssemblyApi.CYLINDER_DIAMETER_M / 2;
   const smoothstep = (a, b, x) => {
     const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
     return t * t * (3 - 2 * t);
@@ -495,9 +495,10 @@
   function addBallValve(s, sample, interactive = true) {
     if (!sample) return;
     const g = new THREE.Group();
+    const compact = Boolean(s?.compact);
     const diaM = Number(s?.diameter || data.segments.find(item => item.from === 'ROOT')?.diameter || 12.7) / 1000;
-    const bodyR = Math.max(diaM * 1.9, 0.036);
-    const len = Math.max(bodyR * 3.1, 0.13);
+    const bodyR = compact ? Math.min(Math.max(diaM * 1.4, 0.017), 0.020) : Math.max(diaM * 1.9, 0.036);
+    const len = compact ? Math.min(bodyR * 2.9, 0.058) : Math.max(bodyR * 3.1, 0.13);
 
     const body = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(bodyR, bodyR, len * 0.56, 16)), MAT.brass);
     body.castShadow = true;
@@ -554,35 +555,39 @@
     if (interactive && s?.id) registerHitSphere(worldGroup, sample.point, Math.max(bodyR * 3.5, 0.24), s.id);
   }
 
-  function addTestTee(s, sample, interactive = true) {
+  function addTestTee(s, sample, interactive = true, compact = false) {
     if (!sample) return;
     const g = new THREE.Group();
-    const r = Math.max(0.028, (Number(s?.diameter || 12.7) / 1000) * 1.6);
+    const compactMode = compact || Boolean(s?.compact);
+    const diaM = Number(s?.diameter || 12.7) / 1000;
+    const r = compactMode ? Math.min(Math.max(diaM * 1.5, 0.018), 0.021) : Math.max(0.028, diaM * 1.6);
+    const sleeveLen = compactMode ? r * 2.1 : r * 3.4;
+    const branchLen = compactMode ? r * 2.5 : r * 3.0;
     const dirVec = new THREE.Vector3(
       sample.end[0] - sample.start[0],
       sample.end[1] - sample.start[1],
       sample.end[2] - sample.start[2]
     );
-    const sleeve = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(r, r, r * 3.4, 14)), MAT.brass);
+    const sleeve = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(r, r, sleeveLen, 14)), MAT.brass);
     sleeve.castShadow = true;
     g.add(sleeve);
 
-    const branch = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(r * 0.82, r * 0.82, r * 3.0, 12)), MAT.brass);
-    branch.position.set(0, 0, r * 1.5);
+    const branch = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(r * 0.82, r * 0.82, branchLen, 12)), MAT.brass);
+    branch.position.set(0, 0, branchLen * 0.5);
     branch.rotation.x = Math.PI / 2;
     branch.castShadow = true;
     g.add(branch);
 
-    const hexCap = addHexNut(g, r * 1.12, r * 1.2, MAT.purpleCap);
-    hexCap.position.set(0, 0, r * 3.15);
+    const hexCap = addHexNut(g, r * 1.12, r * (compactMode ? 0.95 : 1.2), MAT.purpleCap);
+    hexCap.position.set(0, 0, branchLen + r * 0.15);
     hexCap.rotation.x = Math.PI / 2;
 
     g.position.set(...sample.point);
     alignToDirection(g, dirVec);
     worldGroup.add(g);
 
-    const tipWorld = new THREE.Vector3(0, 0, r * 3.4).applyQuaternion(g.quaternion).add(g.position);
-    addTag('TEE PRUEBA', [tipWorld.x, tipWorld.y, tipWorld.z], { variant: 'purple', dy: -12 });
+    const tipWorld = new THREE.Vector3(0, 0, branchLen + r * 0.4).applyQuaternion(g.quaternion).add(g.position);
+    addTag('TEE PRUEBA', [tipWorld.x, tipWorld.y, tipWorld.z], compactMode ? { variant: 'purple', dx: 48, dy: 14 } : { variant: 'purple', dy: -12 });
     if (interactive && s?.id) registerHitSphere(worldGroup, sample.point, 0.24, s.id);
   }
 
@@ -608,9 +613,9 @@
     });
   }
 
-  function addRegulatorVisual(regulator) {
+  function addRegulatorVisual(regulator, fallbackDir = '+Y', compactMode = false) {
     const point = regulator.point;
-    const dirName = regulator.subsegments.at(-1)?.dir || '+Y';
+    const dirName = regulator.subsegments.at(-1)?.dir || fallbackDir || '+Y';
     const routeDir = directions[dirName] || [1, 0, 0];
     const horiz = new THREE.Vector3(routeDir[0], 0, routeDir[2]);
     if (horiz.lengthSq() < 1e-4) horiz.set(1, 0, 0);
@@ -643,7 +648,7 @@
     }
     g.position.set(...point);
     worldGroup.add(g);
-    addTag(regulator.id, [point[0], point[1] + REGULATOR_HEIGHT_M + 0.08, point[2]], { variant: 'subtle', dy: -6 });
+    addTag(regulator.id, [point[0], point[1] + REGULATOR_HEIGHT_M + 0.08, point[2]], { variant: 'subtle', dy: compactMode ? -12 : -6 });
   }
 
   function addCylinder45Kg(cylinder, regulatorPoint) {
@@ -713,6 +718,9 @@
   function addSourceAssembly(layout, floor) {
     if (!layout) return;
     const pipeLegs = [...layout.outlet.legs, ...layout.collector, ...layout.regulators.flatMap(item => item.route)];
+    if (layout.isSimplePair && layout.outlet.testTee && layout.outlet.testTeePoint && !layout.outlet.testTeePoint.onRootSegment) {
+      pipeLegs.push({ id: 'TP-STUB', start: [0, 0, 0], end: layout.outlet.testTeePoint.point, dir: '-Y', length: sourceAssemblyApi.SIMPLE_BASTON_STEP_M });
+    }
     for (const leg of pipeLegs) {
       addPipeWithFloorSplit(leg.start, leg.end, floor, 0.020, MAT.supplyPipe, MAT.supplyPipe, false);
       addSphereJoint(worldGroup, leg.end, 0.024, MAT.supplyPipe);
@@ -726,14 +734,17 @@
       }
     }
 
-    for (const regulator of layout.regulators) addRegulatorVisual(regulator);
+    const fallbackDir = layout.outlet.subsegments?.at(-1)?.dir || '+Y';
+    for (const regulator of layout.regulators) addRegulatorVisual(regulator, fallbackDir, Boolean(layout.isSimplePair));
 
-    if (layout.outlet.shutoff) addBallValve({ id: 'SOURCE', diameter: 12.7 }, layout.outlet.shutoffPoint, false);
-    if (layout.outlet.testTee && layout.outlet.testTeePoint) addTestTee({ id: 'SOURCE', diameter: 12.7 }, layout.outlet.testTeePoint, false);
+    const isSimple = Boolean(layout.isSimplePair);
+    const rootDiameter = data.segments.find(item => item.from === 'ROOT')?.diameter || 12.7;
+    if (layout.outlet.shutoff) addBallValve({ id: 'SOURCE', diameter: rootDiameter, compact: isSimple }, layout.outlet.shutoffPoint, false);
+    if (layout.outlet.testTee && layout.outlet.testTeePoint) addTestTee({ id: 'SOURCE', diameter: rootDiameter, compact: isSimple }, layout.outlet.testTeePoint, false, isSimple);
 
     if (layout.assembly.cylinderCount > 0 || layout.regulators.length > 0) {
       const c = layout.collectorCenter || [0, 0, 0];
-      addTag(layout.assembly.cylinderCount + ' CIL. · ' + layout.regulators.length + ' REG.', [c[0], c[1] + 0.42, c[2]], { variant: 'subtle', dy: -22 });
+      addTag(layout.assembly.cylinderCount + ' CIL. · ' + layout.regulators.length + ' REG.', [c[0], c[1] + 0.42, c[2]], { variant: 'subtle', dy: isSimple ? -28 : -22 });
     }
   }
 
@@ -919,7 +930,8 @@
   function rebuildSceneGeometry() {
     clearWorldGroup();
 
-    const supplyLayout = sourceAssemblyApi.layout(data.sourceAssembly);
+    const rootSeg = data.segments.find(s => s.startNode === 'A' && s.from === 'ROOT');
+    const supplyLayout = sourceAssemblyApi.layout(data.sourceAssembly, cache.byId[rootSeg?.id]?.route);
     const floor = sourceAssemblyApi.floorLevel(supplyLayout);
     currentFloor = floor;
     const floorAnchor = supplyLayout.regulators[0]?.point || [0, 0, 0];
@@ -1000,8 +1012,9 @@
     addSourceAssembly(supplyLayout, floor);
 
     // Nodo A · SUMINISTRO
-    addSphereJoint(worldGroup, [0, 0, 0], 0.055, MAT.rootBlue);
-    addTag('A · SUMINISTRO', [0, -0.05, 0], { variant: 'root', dy: 24 });
+    const compactRoot = Boolean(supplyLayout?.isSimplePair);
+    addSphereJoint(worldGroup, [0, 0, 0], compactRoot && supplyLayout?.outlet?.shutoff ? 0.018 : 0.055, MAT.rootBlue);
+    addTag('A · SUMINISTRO', [0, compactRoot ? 0 : -0.05, 0], compactRoot ? { variant: 'root', dx: -64, dy: -2 } : { variant: 'root', dy: 24 });
 
     // Tramos de red
     const statusPalette = { yellow: MAT.pipeYellow, orange: MAT.pipeOrange, red: MAT.pipeRed };

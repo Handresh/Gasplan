@@ -303,6 +303,9 @@
   if(!layout)return;
   if(layout.regulators.length)ensureRegulatorGeometry();
   const pipeLegs=[...layout.outlet.legs,...layout.collector,...layout.regulators.flatMap(item=>item.route)];
+  if(layout.isSimplePair&&layout.outlet.testTee&&layout.outlet.testTeePoint&&!layout.outlet.testTeePoint.onRootSegment){
+   pipeLegs.push({id:'TP-STUB',start:[0,0,0],end:layout.outlet.testTeePoint.point,dir:'-Y',length:sourceAssemblyApi.SIMPLE_BASTON_STEP_M});
+  }
   for(const leg of pipeLegs)drawPipe(leg,floor,'#c6a85b',Math.max(2.2,scale*.042),Math.max(4,scale*.075));
   const view=cameraView();
   if(sourceCylindersVisible){
@@ -316,7 +319,8 @@
    }
   }
   for(const regulator of layout.regulators){
-   if(regulatorGeometry){drawRegulatorMesh({id:regulator.id},{point:regulator.point,dir:regulator.subsegments.at(-1)?.dir||'+Y'},regulatorGeometry,false,regulator.id)}
+   const regDir=regulator.subsegments.at(-1)?.dir||layout.outlet.subsegments?.at(-1)?.dir||'+Y';
+   if(regulatorGeometry){drawRegulatorMesh({id:regulator.id},{point:regulator.point,dir:regDir},regulatorGeometry,false,regulator.id)}
    else {
     drawRegulatorFallback(regulator,view);
     const point=project(regulator.point);
@@ -450,7 +454,8 @@
   ctx.font='700 11px system-ui,-apple-system,Segoe UI,sans-serif';ctx.fillStyle=isSelected?'#9af7fd':'#72deee';ctx.fillText(diam,x,y+9);ctx.restore();
  }
  function drawScene(){data=getProject();cache=getSimulation();selected=getSelected();selectedSubsegment=getSelectedSubsegment();page=getPage();if(page!=='modelo')return;if(isNavigationLocked()){camera={...DEFAULT_CAMERA}}const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const dpr=Math.min(2,window.devicePixelRatio||1);const w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}cw=rect.width;ch=rect.height;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
-   const supplyLayout=sourceAssemblyApi.layout(data.sourceAssembly),floor=sourceAssemblyApi.floorLevel(supplyLayout);
+   const rootSeg=data.segments.find(s=>s.startNode==='A'&&s.from==='ROOT');
+   const supplyLayout=sourceAssemblyApi.layout(data.sourceAssembly,cache.byId[rootSeg?.id]?.route),floor=sourceAssemblyApi.floorLevel(supplyLayout);
    const floorAnchor=supplyLayout.regulators[0]?.point||[0,0,0];
    const assemblyPoints=sourceCylindersVisible?supplyLayout.points:supplyLayout.pointsWithoutCylinders;
    const pts=[[0,0,0],[floorAnchor[0],floor,floorAnchor[2]],...assemblyPoints,...Object.values(cache.points||{}),...Object.values(cache.byId||{}).flatMap(s=>s.path||[])];

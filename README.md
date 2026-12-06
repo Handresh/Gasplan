@@ -4,7 +4,7 @@ Esta carpeta contiene **todo el código disponible de la versión 0.3.8** para c
 
 ## Iniciar
 
-**Opción rápida sin instalar nada:** abre `standalone/GasPlan_3D_v0.3.8_original.html` en Chrome o Edge. Es el mismo HTML independiente entregado en la demo.
+**Opción rápida para probar las mejoras:** abre `dist/GasPlan_3D.html` en Chrome o Edge después de ejecutar `npm run build`. Este archivo incluye el modelo GLB y funciona sin servidor. `standalone/GasPlan_3D_v0.3.8_original.html` se conserva como referencia congelada de la demo original.
 
 **Opción para desarrollar con Codex (recomendada):** abre esta carpeta completa en VS Code / Codex y ejecuta en una terminal:
 
@@ -21,16 +21,22 @@ npm run check
 npm run build
 ```
 
-La compilación crea `dist/GasPlan_3D.html` que puedes abrir sin servidor. Todos los archivos son HTML, CSS y JavaScript locales, sin frameworks ni llamadas de red.
+La compilación crea `dist/GasPlan_3D.html` que puedes abrir sin servidor. El HTML independiente y `index.html` integran el modelo GLB mediante un recurso JavaScript generado, así el navegador también puede cargarlo cuando la interfaz se abre desde `file://`. `npm run dev` y `npm run build` regeneran ese recurso desde el archivo GLB fuente. No se usan frameworks ni servicios externos.
 
 ## Estructura
 
 - `index.html`: interfaz web con enlaces a CSS y JS separados.
 - `src/styles.css`: estilos responsivos.
-- `src/app.js`: interfaz, cálculos demostrativos, visor 3D tipo canvas y coordinación de exportaciones.
+- `src/app.js`: interfaz, formularios y coordinación de descargas.
 - `src/model/network.cjs`: topología, geometría y validación de la red.
 - `src/model/project.cjs`: formato JSON, migración y validación antes de importar.
 - `src/model/draft.cjs`: recuperación automática local en el navegador.
+- `src/engineering/hydraulics.cjs`: simulación orientativa y propuestas de diámetro, separadas de la interfaz.
+- `src/view/regulator-model.cjs` y `src/assets/regulador-45kg.glb`: lectura y geometría del regulador 3D; `src/assets/regulador-45kg-data.js` es el recurso generado que habilita la carga sin servidor.
+- `src/view/scene.cjs`: visor canvas, cámara, interacción y selección de tramos.
+- `src/export/sheet-svg.cjs`: generación de una única lámina A2 completa en SVG desde el proyecto.
+- `src/export/cad-dxf.cjs`: conversión SVG a DXF R12 (`TEXT`) y AutoCAD 2000 (`MTEXT`), probada sin depender de la interfaz.
+- `src/export/pdf.cjs`: rasterización SVG y composición PDF multipágina, separadas de la interfaz.
 - `standalone/GasPlan_3D_v0.3.8_original.html`: archivo autocontenido de la demo, sin modificaciones de lógica.
 - `scripts/`: servidor de desarrollo y empaquetador HTML sin dependencias.
 - `tests/`: verificaciones automatizadas básicas mediante Node.js.
@@ -42,7 +48,7 @@ La compilación crea `dist/GasPlan_3D.html` que puedes abrir sin servidor. Todos
 
 ## Funcionalidades existentes
 
-1. Red ramificada por nodos con tramos `T-AB`, `T-BC`, `T-BD` y detección geométrica simplificada de cruces.
+1. Red ramificada por nodos con recorridos de subtramos (longitud y dirección), detección geométrica simplificada de cruces y ramales conectados al extremo de cada tramo. El conjunto de abastecimiento permite indicar cilindros de 45 kg, calcula un regulador por cada dos cilindros y deja editar ramales, distancias del colector y salida común con llave y tee de prueba.
 2. Diámetros nominales seleccionables: **3/8" · 1/2" · 3/4" · 1" · 2" · 3"**.
 3. Válvulas, uniones tipo tee, identificaciones, artefactos y potencias, con vista 3D esquemática.
 4. Pérdidas de presión y propuestas de cambios de diámetro **solo orientativas**.

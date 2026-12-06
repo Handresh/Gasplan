@@ -5,8 +5,12 @@
   "type": "module",
   "description": "GasPlan 3D: demo web de trazado de redes de gas, cálculo ilustrativo y exportaciones A2 CAD.",
   "scripts": {
+    "predev": "node scripts/embed-regulator-model.mjs",
     "dev": "node scripts/dev-server.mjs",
     "check": "node --check src/app.js && node --test tests/*.test.mjs",
-    "build": "node scripts/build-standalone.mjs"
+    "prebuild": "node scripts/embed-regulator-model.mjs",
+    "build": "node scripts/build-standalone.mjs",
+    "prebuild:web": "node scripts/embed-regulator-model.mjs",
+    "build:web": "node scripts/build-web.mjs"
   }
 }

@@ -17,7 +17,7 @@
   }
 })(globalThis, function (network, sourceAssemblyApi, regulatorModel, options, fittingCatalog) {
   'use strict';
-  const {getProject,getSimulation,getSelected,getSelectedSubsegment=()=>null,getPage,onSelect,pressureStatus=()=> 'yellow',isNavigationLocked=()=>false} = options;
+  const {getProject,getSimulation,getSelected,getSelectedSubsegment=()=>null,getPage,onSelect,onBackgroundClick=()=>{},pressureStatus=()=> 'yellow',isNavigationLocked=()=>false} = options;
   const {directions,teeCount} = network;
   const {applianceName,diaLabel} = options;
   const $ = id => document.getElementById(id);
@@ -386,22 +386,31 @@
    }
   }
  function drawAppliance(s){const at=s.end,dir=directions[s.dir]||[1,0,0],offset=Math.abs(dir[0])>.01?[0,0,1]:[1,0,0];
-  const center=[at[0]+offset[0]*.9,at[1],at[2]+offset[2]*.9];
-  const type=s.deviceType||'otro',isCocina=type==='cocina',isCalefon=type==='calefon'||type==='caldera',isDryer=type==='secadora',isHeater=type==='calefactor',isBanoMaria=type==='banomaria',isAnafre=type==='anafre';
-  const dims=isCocina?[1.12,.76,.73]:isCalefon?[.85,1.25,.43]:isBanoMaria?[1.00,.88,.72]:isAnafre?[.78,.40,.78]:[.90,.93,.65];
-  const cp=project(center),pt=project(at);line(pt,cp,'#83a8b5',3);disc(pt.x,pt.y,4,'#b8d9e0');
-  cuboid(center,dims,{front:isCocina?'#98adb6':isCalefon?'#c9d9de':isDryer?'#8eabb9':isBanoMaria?'#9fb7bf':isAnafre?'#6f8791':'#abc3cc',top:isAnafre?'#2b3941':'#e1edf0',side:isAnafre?'#4b6570':'#496876',bottom:'#3d5664'});
-  const [cx,cy,cz]=center,[w,h,d]=dims;
-  // Controles de frente: proyección anclada a un costado geométrico visible.
-  const frontPoint=(rx,ry)=>project([cx+rx*w,cy+ry*h,cz+d/2+.01]);
-  if(isCocina){for(const bx of [-.27,.27])for(const bz of [-.25,.25]){const p=project([cx+bx*w,cy+h/2+.015,cz+bz*d]);disc(p.x,p.y,3.1,'#263946','#dce9ee',1)}for(const bx of [-.3,0,.3]){const p=frontPoint(bx,-.32);disc(p.x,p.y,2.2,'#435f6c')}}
+  const type=s.deviceType||'otro',isCocina=type==='cocina',isCalefon=type==='calefon',isCaldera=type==='caldera',isDryer=type==='secadora',isHeater=type==='calefactor',isBanoMaria=type==='banomaria',isAnafre=type==='anafre';
+  const rotDeg=((((Math.round((Number(s.deviceRotation)||0)/90)%4)+4)%4)*90),rad=(rotDeg*Math.PI)/180,cos=Math.cos(rad),sin=Math.sin(rad);
+  const rightVec=[cos,0,-sin],frontVec=[sin,0,cos];
+  const dims=isCalefon?[.40,.65,.19]:isCocina?[1.12,.76,.73]:isCaldera?[.85,1.25,.43]:isBanoMaria?[1.00,.88,.72]:isAnafre?[.78,.40,.78]:[.90,.93,.65];
+  const [w,h,d]=dims,boxDims=(rotDeg===90||rotDeg===270)?[d,h,w]:[w,h,d];
+  const center=isCalefon?[at[0],at[1]+.43,at[2]]:[at[0]+offset[0]*.9,at[1],at[2]+offset[2]*.9];
+  const cp=project(center),pt=project(at);
+  if(isCalefon){
+   line(pt,project([at[0],at[1]+.12,at[2]]),'#eab308',Math.max(2.6,scale*.045));
+   line(project([center[0],center[1]+h/2,center[2]]),project([center[0],center[1]+h/2+.55,center[2]]),'#b8c2cc',Math.max(4,scale*.09));
+  } else {
+   line(pt,cp,'#83a8b5',3);disc(pt.x,pt.y,4,'#b8d9e0');
+  }
+  cuboid(center,boxDims,{front:isCocina?'#98adb6':isCalefon?'#eef5f7':isCaldera?'#c9d9de':isDryer?'#8eabb9':isBanoMaria?'#9fb7bf':isAnafre?'#6f8791':'#abc3cc',top:isAnafre?'#2b3941':'#e1edf0',side:isAnafre?'#4b6570':'#496876',bottom:'#3d5664'});
+  const [cx,cy,cz]=center;
+  const frontPoint=(rx,ry)=>project([cx+rightVec[0]*(rx*w)+frontVec[0]*(d/2+.01),cy+ry*h,cz+rightVec[2]*(rx*w)+frontVec[2]*(d/2+.01)]);
+  if(isCocina){for(const bx of [-.27,.27])for(const bz of [-.25,.25]){const p=project([cx+rightVec[0]*(bx*w)+frontVec[0]*(bz*d),cy+h/2+.015,cz+rightVec[2]*(bx*w)+frontVec[2]*(bz*d)]);disc(p.x,p.y,3.1,'#263946','#dce9ee',1)}for(const bx of [-.3,0,.3]){const p=frontPoint(bx,-.32);disc(p.x,p.y,2.2,'#435f6c')}}
   else if(isDryer){const p=frontPoint(0,-.04);disc(p.x,p.y,Math.max(8,scale*.19),'#273a49','#cde9f0',2.8);disc(p.x,p.y,Math.max(5,scale*.11),'#456578','#638c9e',1.2);let k=frontPoint(.3,.32);disc(k.x,k.y,2.5,'#266078')}
-  else if(isCalefon){for(let k=0;k<4;k++){const l=frontPoint(-.30,-.29+k*.09),r=frontPoint(.30,-.29+k*.09);line(l,r,'#3c6370',1.8)}let p=frontPoint(0,.32);disc(p.x,p.y,4,'#356f82','#2b4a5c',1)}
+  else if(isCalefon){const p=frontPoint(0,-.14);disc(p.x,p.y,3.2,'#0b1220','#e14b4b',1.2);const v=frontPoint(0,.04);disc(v.x,v.y,2.2,'#0284c7','#dcecf0',1)}
+  else if(isCaldera){for(let k=0;k<4;k++){const l=frontPoint(-.30,-.29+k*.09),r=frontPoint(.30,-.29+k*.09);line(l,r,'#3c6370',1.8)}let p=frontPoint(0,.32);disc(p.x,p.y,4,'#356f82','#2b4a5c',1)}
   else if(isHeater){for(let k=-3;k<=3;k++){const a=frontPoint(k*.09,-.29),b=frontPoint(k*.09,.22);line(a,b,'#385767',2)} }
   else if(isBanoMaria){
-    const topRim=[project([cx-w*.36,cy+h*.16,cz+d/2]),project([cx+w*.36,cy+h*.16,cz+d/2])];
+    const topRim=[project([cx-rightVec[0]*(w*.36)+frontVec[0]*(d/2),cy+h*.16,cz-rightVec[2]*(w*.36)+frontVec[2]*(d/2)]),project([cx+rightVec[0]*(w*.36)+frontVec[0]*(d/2),cy+h*.16,cz+rightVec[2]*(w*.36)+frontVec[2]*(d/2)])];
     line(topRim[0],topRim[1],'#355665',2.2);
-    for(const bx of [-.22,.22]){const burner=project([cx+bx*w,cy+h/2+.02,cz]);disc(burner.x,burner.y,Math.max(4,scale*.07),'#263946','#dce9ee',1)}
+    for(const bx of [-.22,.22]){const burner=project([cx+rightVec[0]*(bx*w),cy+h/2+.02,cz+rightVec[2]*(bx*w)]);disc(burner.x,burner.y,Math.max(4,scale*.07),'#263946','#dce9ee',1)}
     for(const bx of [-.28,.28]){const knob=frontPoint(bx,-.30);disc(knob.x,knob.y,2.3,'#486877','#dcecf0',1)}
     const steamBase=project([cx,cy+h/2+.05,cz]);
     line({x:steamBase.x-6,y:steamBase.y-2},{x:steamBase.x-4,y:steamBase.y-11},'#dff8ff',1.4);line({x:steamBase.x,y:steamBase.y-1},{x:steamBase.x+2,y:steamBase.y-12},'#dff8ff',1.4);line({x:steamBase.x+6,y:steamBase.y-2},{x:steamBase.x+8,y:steamBase.y-11},'#dff8ff',1.4)
@@ -412,12 +421,12 @@
     const knob=frontPoint(0,-.18);disc(knob.x,knob.y,2.4,'#597783','#dcecf0',1)
   }
   else {const p=frontPoint(0,0);ctx.fillStyle='#456c81';ctx.fillRect(p.x-9,p.y-7,18,14);disc(p.x,p.y,2.5,'#85c4d1')}
-  const tag=project([center[0],center[1]+h/2+.40,center[2]]);
+  const tag=project([center[0],center[1]+h/2+(isCalefon?.62:.40),center[2]]);
   const narrow=cw<580,shifts={calefon:[0,-18],cocina:[-5,23],secadora:[-30,8],calefactor:[9,15],horno:[0,18],caldera:[0,-18],banomaria:[0,18],anafre:[0,16],otro:[0,-13]};
   const [dx,dy]=narrow?(shifts[type]||shifts.otro):[0,0];
   const title=s.device||applianceName(type),text=title+(narrow?'':' · '+format(s.powerKw||0,1)+' kW');
   label(text,Math.max(43,Math.min(cw-48,tag.x+dx)),tag.y-3+dy,{color:'#eafcff',bg:s.id===selected?'#17596cee':'#183644f3',size:10});
-  hitAccessories.push({id:s.id,x:cp.x,y:cp.y,r:Math.max(17,Math.min(42,scale*.52))});
+  hitAccessories.push({id:s.id,x:cp.x,y:cp.y,r:Math.max(17,Math.min(42,scale*.52)),kind:'appliance'});
  }
  // Etiquetas dinámicas del modelo: identificación + diámetro nominal en cada tubería.
  // El texto se proyecta desde el punto medio del tramo y se separa del eje para no tapar la cañería.
@@ -492,12 +501,12 @@
   }
   if(!segs.length){ctx.fillStyle='#82a2b5';ctx.textAlign='center';ctx.font='12px system-ui';ctx.fillText('Pulsa «Nuevo tramo» para comenzar tu red',cw/2,ch/2)}
  }
- function hitSegment(x,y,isTouch=false){const bonus=isTouch?8:0;for(const hit of [...hitAccessories].reverse())if(Math.hypot(hit.x-x,hit.y-y)<hit.r+bonus)return {id:hit.id,subsegmentId:null};let best=null,bestDist=isTouch?32:22;for(const entry of pointMap){let {a,b}=entry,dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/l2)):0,dd=Math.hypot(x-a.x-t*dx,y-a.y-t*dy);if(dd<bestDist){bestDist=dd;best=entry}}return best?{id:best.id,subsegmentId:best.subsegmentId}:null}
+ function hitSegment(x,y,isTouch=false){const bonus=isTouch?8:0;for(const hit of [...hitAccessories].reverse())if(Math.hypot(hit.x-x,hit.y-y)<hit.r+bonus)return {id:hit.id,subsegmentId:null,kind:hit.kind||null};let best=null,bestDist=isTouch?32:22;for(const entry of pointMap){let {a,b}=entry,dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/l2)):0,dd=Math.hypot(x-a.x-t*dx,y-a.y-t*dy);if(dd<bestDist){bestDist=dd;best=entry}}return best?{id:best.id,subsegmentId:best.subsegmentId,kind:null}:null}
  function panScreen(dx,dy){const focus=camera.target||cen,{right,down}=viewBasis();camera.target=focus.map((value,index)=>value-right[index]*(dx/scale)-down[index]*(dy/scale))}
  let pointers=new Map(),lastPoint=null,downPoint=null,dragged=false,pinchDist=0,lastPinchCenter=null,multiTouchGesture=false;
  canvas.addEventListener('pointerdown',e=>{if(isNavigationLocked()){downPoint={x:e.clientX,y:e.clientY};dragged=false;multiTouchGesture=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});return}canvas.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPoint={x:e.clientX,y:e.clientY};downPoint={x:e.clientX,y:e.clientY};if(pointers.size===1){dragged=false;multiTouchGesture=false}if(pointers.size===2){const p=[...pointers.values()];pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);lastPinchCenter={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};multiTouchGesture=true;dragged=true}});
  canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;if(isNavigationLocked()){if(downPoint&&Math.abs(e.clientX-downPoint.x)+Math.abs(e.clientY-downPoint.y)>7)dragged=true;return}const p=pointers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(downPoint&&Math.abs(e.clientX-downPoint.x)+Math.abs(e.clientY-downPoint.y)>7)dragged=true;if(pointers.size===2){const arr=[...pointers.values()],d=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y),rect=canvas.getBoundingClientRect(),center={x:(arr[0].x+arr[1].x)/2,y:(arr[0].y+arr[1].y)/2};multiTouchGesture=true;if(lastPinchCenter)panScreen(center.x-lastPinchCenter.x,center.y-lastPinchCenter.y);if(pinchDist>0&&d>0)zoomAt(center.x-rect.left,center.y-rect.top,d/pinchDist);else drawScene();pinchDist=d;lastPinchCenter=center}else if(pointers.size===1&&!multiTouchGesture){camera.yaw-=dx*.007;camera.pitch=Math.min(1.35,Math.max(.12,camera.pitch+dy*.005));drawScene()}});
- canvas.addEventListener('pointerup',e=>{const rect=canvas.getBoundingClientRect();if(pointers.size===1&&!dragged&&!multiTouchGesture){const hit=hitSegment(e.clientX-rect.left,e.clientY-rect.top,e.pointerType==='touch');if(hit)onSelect(hit.id,hit.subsegmentId)}pointers.delete(e.pointerId);if(pointers.size<2){pinchDist=0;lastPinchCenter=null}if(!pointers.size){multiTouchGesture=false;downPoint=null}});
+ canvas.addEventListener('pointerup',e=>{const rect=canvas.getBoundingClientRect();if(pointers.size===1&&!dragged&&!multiTouchGesture){const hit=hitSegment(e.clientX-rect.left,e.clientY-rect.top,e.pointerType==='touch');if(hit)onSelect(hit.id,hit.subsegmentId,hit.kind||null);else onBackgroundClick()}pointers.delete(e.pointerId);if(pointers.size<2){pinchDist=0;lastPinchCenter=null}if(!pointers.size){multiTouchGesture=false;downPoint=null}});
  canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2){pinchDist=0;lastPinchCenter=null}if(!pointers.size){multiTouchGesture=false;downPoint=null}});
  canvas.addEventListener('wheel',e=>{if(isNavigationLocked())return;e.preventDefault();const rect=canvas.getBoundingClientRect();zoomAt(e.clientX-rect.left,e.clientY-rect.top,e.deltaY>0?.9:1.1)},{passive:false});canvas.addEventListener('dblclick',e=>{if(isNavigationLocked())return;const rect=canvas.getBoundingClientRect();setOrbitCenter(e.clientX-rect.left,e.clientY-rect.top)});
  if(typeof window!=='undefined'&&typeof window.ResizeObserver==='function'){new window.ResizeObserver(()=>drawScene()).observe(canvas)}

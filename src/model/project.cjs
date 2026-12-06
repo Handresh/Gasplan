@@ -23,6 +23,11 @@
   const diameters = diaOptions.map(option => option[1]);
   const applianceTypes = [['calefon','Calefón'],['cocina','Cocina'],['calefactor','Calefactor'],['secadora','Secadora'],['horno','Horno'],['caldera','Caldera'],['banomaria','Baño maría'],['anafre','Anafre'],['otro','Otro artefacto']];
   const applianceName = type => applianceTypes.find(option => option[0] === type)?.[1] || 'Artefacto';
+  const normalizeDeviceRotation = value => {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return 0;
+    return ((((Math.round(n / 90) % 4) + 4) % 4) * 90);
+  };
   const inferApplianceType = name => {
     const value = String(name || '').toLowerCase();
     if (value.includes('calef') && !value.includes('factor')) return 'calefon';
@@ -104,11 +109,11 @@
     sourceAssembly:sourceAssemblyApi.createDefault(2),
     vent:{name:'Cocina',applianceCategory:'manual',length:4.5,width:3.4,height:2.4,sectors:[{id:'S1',name:'Sector 1',length:4.5,width:3.4,height:2.4}],power:24,high:120,low:220,refHigh:150,refLow:150},
     segments:[
-      {id:'T-AB',startNode:'A',endNode:'B',from:'ROOT',length:9.25,subsegments:[{id:'P1',length:1.25,dir:'-Y'},{id:'P2',length:8,dir:'+X'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:9.525,dir:'+X',material:'cobre',elbows:1,tees:1,valves:0,device:'Distribuidor',applianceConnected:false,deviceType:'otro',powerKw:0},
-      {id:'T-BC',startNode:'B',endNode:'C',from:'T-AB',length:5,subsegments:[{id:'P1',length:5,dir:'+X'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:9.525,dir:'+X',material:'cobre',elbows:0,tees:0,valves:1,device:'Calefón',applianceConnected:true,deviceType:'calefon',powerKw:20},
-      {id:'T-BD',startNode:'B',endNode:'D',from:'T-AB',length:4,subsegments:[{id:'P1',length:4,dir:'+Z'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:12.7,dir:'+Z',material:'cobre',elbows:0,tees:0,valves:1,device:'Cocina',applianceConnected:true,deviceType:'cocina',powerKw:14},
-      {id:'T-CE',startNode:'C',endNode:'E',from:'T-BC',length:4,subsegments:[{id:'P1',length:4,dir:'+Z'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:12.7,dir:'+Z',material:'cobre',elbows:0,tees:0,valves:1,device:'Calefactor',applianceConnected:true,deviceType:'calefactor',powerKw:10},
-      {id:'T-DF',startNode:'D',endNode:'F',from:'T-BD',length:2,subsegments:[{id:'P1',length:2,dir:'+Y'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:12.7,dir:'+Y',material:'cobre',elbows:0,tees:0,valves:1,device:'Secadora',applianceConnected:true,deviceType:'secadora',powerKw:6}
+      {id:'T-AB',startNode:'A',endNode:'B',from:'ROOT',length:9.25,subsegments:[{id:'P1',length:1.25,dir:'-Y'},{id:'P2',length:8,dir:'+X'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:9.525,dir:'+X',material:'cobre',elbows:1,tees:1,valves:0,device:'Distribuidor',applianceConnected:false,deviceType:'otro',deviceRotation:0,powerKw:0},
+      {id:'T-BC',startNode:'B',endNode:'C',from:'T-AB',length:5,subsegments:[{id:'P1',length:5,dir:'+X'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:9.525,dir:'+X',material:'cobre',elbows:0,tees:0,valves:1,device:'Calefón',applianceConnected:true,deviceType:'calefon',deviceRotation:0,powerKw:20},
+      {id:'T-BD',startNode:'B',endNode:'D',from:'T-AB',length:4,subsegments:[{id:'P1',length:4,dir:'+Z'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:12.7,dir:'+Z',material:'cobre',elbows:0,tees:0,valves:1,device:'Cocina',applianceConnected:true,deviceType:'cocina',deviceRotation:0,powerKw:14},
+      {id:'T-CE',startNode:'C',endNode:'E',from:'T-BC',length:4,subsegments:[{id:'P1',length:4,dir:'+Z'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:12.7,dir:'+Z',material:'cobre',elbows:0,tees:0,valves:1,device:'Calefactor',applianceConnected:true,deviceType:'calefactor',deviceRotation:0,powerKw:10},
+      {id:'T-DF',startNode:'D',endNode:'F',from:'T-BD',length:2,subsegments:[{id:'P1',length:2,dir:'+Y'}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:12.7,dir:'+Y',material:'cobre',elbows:0,tees:0,valves:1,device:'Secadora',applianceConnected:true,deviceType:'secadora',deviceRotation:0,powerKw:6}
     ]
   });
 
@@ -226,6 +231,7 @@
         valves:Math.round(finiteField(segment,'valves',0,0,30)),
         device, applianceConnected,
         deviceType:applianceTypes.some(option => option[0] === segment.deviceType) ? segment.deviceType : inferApplianceType(device),
+        deviceRotation:normalizeDeviceRotation(segment.deviceRotation),
         powerKw
       };
     });
@@ -289,5 +295,5 @@
     return JSON.stringify(normalized, null, 2);
   }
 
-  return {FORMAT, VERSION, MAX_VENT_SECTORS, diaOptions, teeTypes:fittingCatalog.teeTypes, applianceTypes, applianceName, inferApplianceType, defaultEngineering, ventTotals, createDefaultProject, createBlankProject, normalizeProject, exportProject};
+  return {FORMAT, VERSION, MAX_VENT_SECTORS, diaOptions, teeTypes:fittingCatalog.teeTypes, applianceTypes, applianceName, inferApplianceType, normalizeDeviceRotation, defaultEngineering, ventTotals, createDefaultProject, createBlankProject, normalizeProject, exportProject};
 });

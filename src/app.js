@@ -10,11 +10,12 @@
  const {simulate,findOptimization,withOptimizedDiameters,demandForAppliance,lowerHeatingValue,pressureStatus}=hydraulics;
  const {regulatorCountForCylinders}=sourceAssemblyApi;
  const directionNames={'+X':'Derecha (+X)','-X':'Izquierda (−X)','+Z':'Fondo (+Z)','-Z':'Frente (−Z)','+Y':'Sube (+Y)','-Y':'Baja (−Y)'};
+ const APPLIANCE_ROTATIONS=[[0,'0° · Frente (+Z)'],[90,'90° · Derecha (+X)'],[180,'180° · Atrás (−Z)'],[270,'270° · Izquierda (−X)']];
  const diaLabel=mm=>(diaOptions.find(x=>Math.abs(x[1]-Number(mm))<.001)?.[0]||'?')+'"';
  const localDemand=s=>demandForAppliance(s,data.gas,data);
  const pci=()=>lowerHeatingValue(data.gas,data);
  const defaults=createDefaultProject;
- let data=defaults(), activeProjectId=null, recoveredDraft=false, initializing=true, restoringHistory=false, selected='T-AB', selectedSubsegmentId=null, page='modelo', cache={}, optimization=null;
+ let data=defaults(), activeProjectId=null, recoveredDraft=false, initializing=true, restoringHistory=false, selected='T-AB', selectedSubsegmentId=null, focusedApplianceSegmentId=null, page='modelo', cache={}, optimization=null;
  try{
   activeProjectId=getActiveProjectId();
   const saved=loadDraft();
@@ -235,6 +236,7 @@
    ${field('Potencia del artefacto (kW)','powerKw','number',s.powerKw,'inputmode="decimal" min="0.1" max="5000" step="0.1" required aria-describedby="powerHelp"')}
    <small class="field wide route-help" id="powerHelp">${s.powerKw>0?'Potencia ingresada en kW.':'Ingresa la potencia del artefacto en kW.'}</small>
    <div class="field wide"><label for="ed-device">Nombre / etiqueta del artefacto</label><input id="ed-device" data-edit="device" type="text" maxlength="40" value="${escapeHTML(displayDevice)}"></div>
+   <div class="field wide"><label for="ed-deviceRotation">Orientación horizontal en 3D</label><select id="ed-deviceRotation" data-edit="deviceRotation">${options(APPLIANCE_ROTATIONS,projectApi.normalizeDeviceRotation(s.deviceRotation))}</select></div>
    <div class="field wide"><div class="flow-preview"><strong>${data.engineering?.method==='renouard'?'Caudal de cálculo:':'Caudal de demostración:'}</strong> ${format(localDemand(s),3)} m³/h <small>Potencia ÷ ${data.engineering?.method==='renouard'?'PCS':'PCI supuesto'} (${format(pci(),1)} kWh/m³ para ${data.gas}); no incluye simultaneidad ni rendimiento del equipo.</small></div></div>`:
    `<div class="field wide"><p class="route-help">Sin artefacto en este extremo.</p></div>`}</div></fieldset>
    <details class="segment-details"><summary>Conexiones y datos adicionales</summary><div class="node-readout"><strong>${escapeHTML(s.id)} · ${escapeHTML(s.startNode)} → ${escapeHTML(s.endNode)}</strong><small>${s.from==='ROOT'?'Desde la salida común del conjunto':'Vinculado con '+escapeHTML(s.from)} · ${resolvedTee?(resolvedTee.source==='manual'?'Tee manual en ':'Tee automática en ')+escapeHTML(s.endNode):'Sin tee en este extremo'}</small></div>${Number(s.valves)>0?field('Llaves adicionales registradas','valves','number',s.valves,'min="0" max="30" step="1"'):''}</details></div>
@@ -256,6 +258,7 @@
     if(key==='applianceConnected'){s.applianceConnected=e.target.value==='si';if(s.applianceConnected && (!s.device||s.device==='Distribuidor'||s.device==='Nuevo punto'))s.device=applianceName(s.deviceType);}
     else if(key==='diameter')Object.assign(s,network.withDiameter(s,Number(e.target.value)));
     else if(key==='deviceType'){const old=applianceName(s.deviceType);s.deviceType=e.target.value;if(!s.device||s.device===old||s.device==='Artefacto')s.device=applianceName(s.deviceType)}
+    else if(key==='deviceRotation')s.deviceRotation=projectApi.normalizeDeviceRotation(e.target.value);
     else if(['tees','valves','powerKw'].includes(key)){const bounds={tees:[0,30],valves:[0,30],powerKw:[0,5000]};s[key]=safe(e.target.value,...bounds[key],s[key]);if(['tees','valves'].includes(key))s[key]=Math.round(s[key])}
     else s[key]=e.target.value;
     if(key==='diameter'||key==='applianceConnected'){
@@ -273,6 +276,7 @@
     while(changed){changed=false;for(const x of data.segments){if(remove.has(x.from)&&!remove.has(x.id)){remove.add(x.id);changed=true}}}
     const descendants=data.segments.filter(x=>remove.has(x.id)&&x.id!==selected).map(x=>x.id);
     if(remove.size>1&&!confirm('¿Eliminar '+selected+' y '+(remove.size-1)+' '+(remove.size===2?'ramal descendiente':'ramales descendientes')+' ('+descendants.join(', ')+')?'))return;
+    if(focusedApplianceSegmentId&&remove.has(focusedApplianceSegmentId))focusedApplianceSegmentId=null;
     data.segments=data.segments.filter(x=>!remove.has(x.id));selected=data.segments[0]?.id||null;selectedSubsegmentId=null;renderEditor();refresh();toast(remove.size>1?'Tramo y ramales asociados eliminados':'Tramo eliminado');
    });
  }
@@ -282,7 +286,22 @@
   const teeSpecNote=summary.byTeeType?.length?`<p class="route-help">Tees por especificación: ${summary.byTeeType.map(item=>`${item.count} × ${escapeHTML(item.label)}`).join(' · ')}</p>`:'';
   target.innerHTML=`<div class="tablewrap"><table class="data-table fittings-table"><thead><tr><th>Diámetro</th><th>Codos</th><th>Llaves</th><th>Terminales So/He</th><th data-tee-count>Tees</th></tr></thead><tbody>${summary.byDiameter.map(item=>`<tr><td>Ø ${diaLabel(item.diameter)}</td><td>${item.elbows}</td><td>${item.shutoffs}</td><td>${item.terminals}</td><td>${item.tees}</td></tr>`).join('')||'<tr><td colspan="5">No hay accesorios contabilizados.</td></tr>'}</tbody><tfoot><tr><th>Total</th><th>${summary.totals.elbows}</th><th>${summary.totals.shutoffs}</th><th>${summary.totals.terminals}</th><th>${summary.totals.tees}</th></tr></tfoot></table></div><p class="route-help">Codos por cambios de dirección (auto), incluidos los cambios entre tramos. Un terminal So/He por cada llave de paso, del mismo diámetro.</p>${summary.sourceDiameter?`<p class="route-help">El conjunto de abastecimiento se contabiliza con Ø ${diaLabel(summary.sourceDiameter)}, el diámetro del primer tramo.</p>`:''}${teeSpecNote}<p class="route-help">Las tees So/So/So incluyen las derivaciones automáticas de la red y las seleccionadas manualmente, agrupadas por diámetro de entrada sin duplicar.</p>`;
  }
- function refresh(editor=true){renderSourceAssembly();updateStats();updateSegmentList();if(editor)renderEditor();syncMobileTabLabel();updateFittingsSummary();optimization=findOptimization(data);updateAnalysis();updateVent();syncSourceCylinderButton();drawScene();persistDraft();recordHistory()}
+ function renderApplianceRotateBar(){
+  const bar=$('applianceRotateBar');
+  if(!bar)return;
+  const s=data.segments.find(x=>x.id===focusedApplianceSegmentId&&x.applianceConnected);
+  if(!s){focusedApplianceSegmentId=null;bar.classList.add('hide');bar.innerHTML='';return}
+  const rot=projectApi.normalizeDeviceRotation(s.deviceRotation);
+  const title=s.device||applianceName(s.deviceType);
+  bar.innerHTML=`<div class="appliance-rotate-head"><div class="appliance-rotate-title"><strong>${escapeHTML(title)}</strong><span class="appliance-rotate-meta">${escapeHTML(s.id)} · ${rot}°</span></div><button class="appliance-rotate-close" type="button" data-close-appliance-bar aria-label="Cerrar control de giro">×</button></div><div class="appliance-rotate-actions" role="group" aria-label="Girar artefacto en 4 direcciones">${APPLIANCE_ROTATIONS.map(([deg,label])=>`<button class="rot-btn ${deg===rot?'active':''}" type="button" data-appliance-rot="${deg}" aria-pressed="${deg===rot}">${escapeHTML(label)}</button>`).join('')}</div>`;
+  bar.classList.remove('hide');
+  bar.querySelector('[data-close-appliance-bar]')?.addEventListener('click',()=>{focusedApplianceSegmentId=null;renderApplianceRotateBar()});
+  bar.querySelectorAll('[data-appliance-rot]').forEach(button=>button.addEventListener('click',()=>{
+   s.deviceRotation=projectApi.normalizeDeviceRotation(button.dataset.applianceRot);
+   refresh();
+  }));
+ }
+ function refresh(editor=true){renderSourceAssembly();updateStats();updateSegmentList();if(editor)renderEditor();syncMobileTabLabel();renderApplianceRotateBar();updateFittingsSummary();optimization=findOptimization(data);updateAnalysis();updateVent();syncSourceCylinderButton();drawScene();persistDraft();recordHistory()}
  function addSegment(){
    if(data.sourceAssembly.cylinderCount<1){
     toast('Indica primero cuántos cilindros de 45 kg tendrá el conjunto');
@@ -303,7 +322,7 @@
    const preferSimpleDrop=isSimpleStart&&simpleDrop>=0.25;
    const dirs=origin?(countDepartures(data.segments,start)===0?[origin.dir,...Object.keys(directions)]:['+Z','-Z','+X','-X','+Y','-Y']):(preferSimpleDrop?['-Y','+X','+Z','-X','-Z','+Y']:['+X','+Z','-X','-Z','+Y','-Y']);
    for(const dir of [...new Set(dirs)])for(const length of (preferSimpleDrop&&dir==='-Y'?[simpleDrop,1,0.5,0.25]:[3,2,4,1.5,5])){
-      const item={id,startNode:start,endNode:end,from:origin?.id||'ROOT',length,subsegments:[{id:'P1',length,dir}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:origin?.endAccessories?.diameterTransition?.toDiameter||origin?.diameter||9.525,dir,material:'cobre',elbows:0,tees:0,valves:0,device:'',applianceConnected:false,deviceType:'otro',powerKw:0};
+      const item={id,startNode:start,endNode:end,from:origin?.id||'ROOT',length,subsegments:[{id:'P1',length,dir}],accessories:[],endAccessories:{shutoff:false,diameterTransition:null,teeType:null},diameter:origin?.endAccessories?.diameterTransition?.toDiameter||origin?.diameter||9.525,dir,material:'cobre',elbows:0,tees:0,valves:0,device:'',applianceConnected:false,deviceType:'otro',deviceRotation:0,powerKw:0};
       try{validateRouteChange([...data.segments,item])}catch{continue}
       data.segments.push(item);selected=id;selectedSubsegmentId=null;refresh();setPage('modelo');if(isCompactMobile())setMobileTab('editar');$('ed-diameter').focus();toast('Tramo '+id+' conectado al nodo '+start);return;
    }
@@ -487,7 +506,13 @@
   actionsMenu.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{if(isCompactMobile())actionsMenu.open=false}));
   document.addEventListener('click',e=>{if(isCompactMobile()&&actionsMenu.open&&!actionsMenu.contains(e.target))actionsMenu.open=false});
  }
- function handleSceneSelect(id,subsegmentId=null){selectSegment(id,subsegmentId);if(isCompactMobile())setMobileTab('editar')}
+ function handleSceneSelect(id,subsegmentId=null,kind=null){
+  const seg=data.segments.find(x=>x.id===id);
+  if(kind==='appliance'&&seg?.applianceConnected){focusedApplianceSegmentId=id;selectSegment(id,subsegmentId);renderApplianceRotateBar();return}
+  if(focusedApplianceSegmentId){focusedApplianceSegmentId=null;renderApplianceRotateBar()}
+  selectSegment(id,subsegmentId);
+  if(isCompactMobile())setMobileTab('editar');
+ }
  const modelPanel=document.querySelector('.model-panel'),expandBtn=$('toggleViewerExpand');
  const isMobileViewerLocked=()=>isCompactMobile()&&!modelPanel?.classList.contains('viewer-expanded');
  function syncViewerInteractionMode(){
@@ -497,7 +522,7 @@
    ?'Vista estática de toda la red. Toca una tubería para editarla o pulsa Expandir para mover y acercar el modelo 3D.'
    :'Arrastra desde cualquier punto para girar alrededor de ese lugar; pellizca o arrastra con dos dedos para acercar y desplazar, y toca una tubería para editarla. Doble clic o doble toque centra en ese punto.';
  }
- const sceneOptions={getProject:()=>data,getSimulation:()=>cache,getSelected:()=>selected,getSelectedSubsegment:()=>selectedSubsegmentId,getPage:()=>page,onSelect:handleSceneSelect,pressureStatus,applianceName,diaLabel,isNavigationLocked:isMobileViewerLocked};
+ const sceneOptions={getProject:()=>data,getSimulation:()=>cache,getSelected:()=>selected,getSelectedSubsegment:()=>selectedSubsegmentId,getPage:()=>page,onSelect:handleSceneSelect,onBackgroundClick:()=>{if(focusedApplianceSegmentId){focusedApplianceSegmentId=null;renderApplianceRotateBar()}},pressureStatus,applianceName,diaLabel,isNavigationLocked:isMobileViewerLocked};
  let scene;
  if(window.THREE&&view.createThreeScene){
   try{scene=view.createThreeScene(sceneOptions)}catch(error){console.warn('Visor Three.js no disponible; usando respaldo Canvas 2D:',error.message)}
@@ -558,6 +583,7 @@
   setActiveProjectId(activeProjectId);
   selected=diameterConflicts(data.segments)[0]?.parentId??data.segments[0]?.id??null;
   selectedSubsegmentId=null;
+  focusedApplianceSegmentId=null;
   if(resetView)scene.resetCamera(false);
   syncSettings();initVentFields();refresh();
   history.reset(snapshotState());syncHistoryButtons();

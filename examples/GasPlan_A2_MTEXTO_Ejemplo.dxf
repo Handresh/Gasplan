@@ -1,0 +1,12842 @@
+  0
+SECTION
+  2
+HEADER
+  9
+$ACADVER
+  1
+AC1015
+  9
+$ACADMAINTVER
+ 70
+6
+  9
+$DWGCODEPAGE
+  3
+ANSI_1252
+  9
+$INSBASE
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$EXTMIN
+ 10
+1e+20
+ 20
+1e+20
+ 30
+1e+20
+  9
+$EXTMAX
+ 10
+-1e+20
+ 20
+-1e+20
+ 30
+-1e+20
+  9
+$LIMMIN
+ 10
+0.0
+ 20
+0.0
+  9
+$LIMMAX
+ 10
+420.0
+ 20
+297.0
+  9
+$ORTHOMODE
+ 70
+0
+  9
+$REGENMODE
+ 70
+1
+  9
+$FILLMODE
+ 70
+1
+  9
+$QTEXTMODE
+ 70
+0
+  9
+$MIRRTEXT
+ 70
+1
+  9
+$LTSCALE
+ 40
+1.0
+  9
+$ATTMODE
+ 70
+1
+  9
+$TEXTSIZE
+ 40
+2.5
+  9
+$TRACEWID
+ 40
+1.0
+  9
+$TEXTSTYLE
+  7
+Standard
+  9
+$CLAYER
+  8
+0
+  9
+$CELTYPE
+  6
+ByLayer
+  9
+$CECOLOR
+ 62
+256
+  9
+$CELTSCALE
+ 40
+1.0
+  9
+$DISPSILH
+ 70
+0
+  9
+$DIMSCALE
+ 40
+1.0
+  9
+$DIMASZ
+ 40
+2.5
+  9
+$DIMEXO
+ 40
+0.625
+  9
+$DIMDLI
+ 40
+3.75
+  9
+$DIMRND
+ 40
+0.0
+  9
+$DIMDLE
+ 40
+0.0
+  9
+$DIMEXE
+ 40
+1.25
+  9
+$DIMTP
+ 40
+0.0
+  9
+$DIMTM
+ 40
+0.0
+  9
+$DIMTXT
+ 40
+2.5
+  9
+$DIMCEN
+ 40
+2.5
+  9
+$DIMTSZ
+ 40
+0.0
+  9
+$DIMTOL
+ 70
+0
+  9
+$DIMLIM
+ 70
+0
+  9
+$DIMTIH
+ 70
+0
+  9
+$DIMTOH
+ 70
+0
+  9
+$DIMSE1
+ 70
+0
+  9
+$DIMSE2
+ 70
+0
+  9
+$DIMTAD
+ 70
+1
+  9
+$DIMZIN
+ 70
+8
+  9
+$DIMBLK
+  1
+
+  9
+$DIMASO
+ 70
+1
+  9
+$DIMSHO
+ 70
+1
+  9
+$DIMPOST
+  1
+
+  9
+$DIMAPOST
+  1
+
+  9
+$DIMALT
+ 70
+0
+  9
+$DIMALTD
+ 70
+3
+  9
+$DIMALTF
+ 40
+0.03937007874
+  9
+$DIMLFAC
+ 40
+1.0
+  9
+$DIMTOFL
+ 70
+1
+  9
+$DIMTVP
+ 40
+0.0
+  9
+$DIMTIX
+ 70
+0
+  9
+$DIMSOXD
+ 70
+0
+  9
+$DIMSAH
+ 70
+0
+  9
+$DIMBLK1
+  1
+
+  9
+$DIMBLK2
+  1
+
+  9
+$DIMSTYLE
+  2
+ISO-25
+  9
+$DIMCLRD
+ 70
+0
+  9
+$DIMCLRE
+ 70
+0
+  9
+$DIMCLRT
+ 70
+0
+  9
+$DIMTFAC
+ 40
+1.0
+  9
+$DIMGAP
+ 40
+0.625
+  9
+$DIMJUST
+ 70
+0
+  9
+$DIMSD1
+ 70
+0
+  9
+$DIMSD2
+ 70
+0
+  9
+$DIMTOLJ
+ 70
+0
+  9
+$DIMTZIN
+ 70
+8
+  9
+$DIMALTZ
+ 70
+0
+  9
+$DIMALTTZ
+ 70
+0
+  9
+$DIMUPT
+ 70
+0
+  9
+$DIMDEC
+ 70
+2
+  9
+$DIMTDEC
+ 70
+2
+  9
+$DIMALTU
+ 70
+2
+  9
+$DIMALTTD
+ 70
+3
+  9
+$DIMTXSTY
+  7
+Standard
+  9
+$DIMAUNIT
+ 70
+0
+  9
+$DIMADEC
+ 70
+0
+  9
+$DIMALTRND
+ 40
+0.0
+  9
+$DIMAZIN
+ 70
+0
+  9
+$DIMDSEP
+ 70
+44
+  9
+$DIMATFIT
+ 70
+3
+  9
+$DIMFRAC
+ 70
+0
+  9
+$DIMLDRBLK
+  1
+
+  9
+$DIMLUNIT
+ 70
+2
+  9
+$DIMLWD
+ 70
+-2
+  9
+$DIMLWE
+ 70
+-2
+  9
+$DIMTMOVE
+ 70
+0
+  9
+$LUNITS
+ 70
+2
+  9
+$LUPREC
+ 70
+3
+  9
+$SKETCHINC
+ 40
+1.0
+  9
+$FILLETRAD
+ 40
+10.0
+  9
+$AUNITS
+ 70
+0
+  9
+$AUPREC
+ 70
+2
+  9
+$MENU
+  1
+.
+  9
+$ELEVATION
+ 40
+0.0
+  9
+$PELEVATION
+ 40
+0.0
+  9
+$THICKNESS
+ 40
+0.0
+  9
+$LIMCHECK
+ 70
+0
+  9
+$CHAMFERA
+ 40
+0.0
+  9
+$CHAMFERB
+ 40
+0.0
+  9
+$CHAMFERC
+ 40
+0.0
+  9
+$CHAMFERD
+ 40
+0.0
+  9
+$SKPOLY
+ 70
+0
+  9
+$TDCREATE
+ 40
+2461336.901261574
+  9
+$TDUCREATE
+ 40
+2458532.153996898
+  9
+$TDUPDATE
+ 40
+2461336.901261574
+  9
+$TDUUPDATE
+ 40
+2458532.1544311
+  9
+$TDINDWG
+ 40
+0.0
+  9
+$TDUSRTIMER
+ 40
+0.0
+  9
+$USRTIMER
+ 70
+1
+  9
+$ANGBASE
+ 50
+0.0
+  9
+$ANGDIR
+ 70
+0
+  9
+$PDMODE
+ 70
+0
+  9
+$PDSIZE
+ 40
+0.0
+  9
+$PLINEWID
+ 40
+0.0
+  9
+$SPLFRAME
+ 70
+0
+  9
+$SPLINETYPE
+ 70
+6
+  9
+$SPLINESEGS
+ 70
+8
+  9
+$HANDSEED
+  5
+43
+  9
+$SURFTAB1
+ 70
+6
+  9
+$SURFTAB2
+ 70
+6
+  9
+$SURFTYPE
+ 70
+6
+  9
+$SURFU
+ 70
+6
+  9
+$SURFV
+ 70
+6
+  9
+$UCSBASE
+  2
+
+  9
+$UCSNAME
+  2
+
+  9
+$UCSORG
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSXDIR
+ 10
+1.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSYDIR
+ 10
+0.0
+ 20
+1.0
+ 30
+0.0
+  9
+$UCSORTHOREF
+  2
+
+  9
+$UCSORTHOVIEW
+ 70
+0
+  9
+$UCSORGTOP
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSORGBOTTOM
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSORGLEFT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSORGRIGHT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSORGFRONT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSORGBACK
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSBASE
+  2
+
+  9
+$PUCSNAME
+  2
+
+  9
+$PUCSORG
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSXDIR
+ 10
+1.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSYDIR
+ 10
+0.0
+ 20
+1.0
+ 30
+0.0
+  9
+$PUCSORTHOREF
+  2
+
+  9
+$PUCSORTHOVIEW
+ 70
+0
+  9
+$PUCSORGTOP
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSORGBOTTOM
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSORGLEFT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSORGRIGHT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSORGFRONT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSORGBACK
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$USERI1
+ 70
+0
+  9
+$USERI2
+ 70
+0
+  9
+$USERI3
+ 70
+0
+  9
+$USERI4
+ 70
+0
+  9
+$USERI5
+ 70
+0
+  9
+$USERR1
+ 40
+0.0
+  9
+$USERR2
+ 40
+0.0
+  9
+$USERR3
+ 40
+0.0
+  9
+$USERR4
+ 40
+0.0
+  9
+$USERR5
+ 40
+0.0
+  9
+$WORLDVIEW
+ 70
+1
+  9
+$SHADEDGE
+ 70
+3
+  9
+$SHADEDIF
+ 70
+70
+  9
+$TILEMODE
+ 70
+1
+  9
+$MAXACTVP
+ 70
+64
+  9
+$PINSBASE
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PLIMCHECK
+ 70
+0
+  9
+$PEXTMIN
+ 10
+1e+20
+ 20
+1e+20
+ 30
+1e+20
+  9
+$PEXTMAX
+ 10
+-1e+20
+ 20
+-1e+20
+ 30
+-1e+20
+  9
+$PLIMMIN
+ 10
+0.0
+ 20
+0.0
+  9
+$PLIMMAX
+ 10
+420.0
+ 20
+297.0
+  9
+$UNITMODE
+ 70
+0
+  9
+$VISRETAIN
+ 70
+1
+  9
+$PLINEGEN
+ 70
+0
+  9
+$PSLTSCALE
+ 70
+1
+  9
+$TREEDEPTH
+ 70
+3020
+  9
+$CMLSTYLE
+  2
+Standard
+  9
+$CMLJUST
+ 70
+0
+  9
+$CMLSCALE
+ 40
+20.0
+  9
+$PROXYGRAPHICS
+ 70
+1
+  9
+$MEASUREMENT
+ 70
+1
+  9
+$CELWEIGHT
+370
+-1
+  9
+$ENDCAPS
+280
+0
+  9
+$JOINSTYLE
+280
+0
+  9
+$LWDISPLAY
+290
+0
+  9
+$INSUNITS
+ 70
+6
+  9
+$HYPERLINKBASE
+  1
+
+  9
+$STYLESHEET
+  1
+
+  9
+$XEDIT
+290
+1
+  9
+$CEPSNTYPE
+380
+0
+  9
+$PSTYLEMODE
+290
+1
+  9
+$FINGERPRINTGUID
+  2
+{DB2DFDF1-E46D-4238-A13C-1108FF4A8FEE}
+  9
+$VERSIONGUID
+  2
+{49766D8A-1582-48AE-A71D-B67D29BCEC85}
+  9
+$EXTNAMES
+290
+1
+  9
+$PSVPSCALE
+ 40
+0.0
+  9
+$OLESTARTUP
+290
+0
+  0
+ENDSEC
+  0
+SECTION
+  2
+CLASSES
+  0
+CLASS
+  1
+ACDBDICTIONARYWDFLT
+  2
+AcDbDictionaryWithDefault
+  3
+ObjectDBX Classes
+ 90
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+SUN
+  2
+AcDbSun
+  3
+SCENEOE
+ 90
+1153
+280
+0
+281
+0
+  0
+CLASS
+  1
+VISUALSTYLE
+  2
+AcDbVisualStyle
+  3
+ObjectDBX Classes
+ 90
+4095
+280
+0
+281
+0
+  0
+CLASS
+  1
+MATERIAL
+  2
+AcDbMaterial
+  3
+ObjectDBX Classes
+ 90
+1153
+280
+0
+281
+0
+  0
+CLASS
+  1
+SCALE
+  2
+AcDbScale
+  3
+ObjectDBX Classes
+ 90
+1153
+280
+0
+281
+0
+  0
+CLASS
+  1
+TABLESTYLE
+  2
+AcDbTableStyle
+  3
+ObjectDBX Classes
+ 90
+4095
+280
+0
+281
+0
+  0
+CLASS
+  1
+MLEADERSTYLE
+  2
+AcDbMLeaderStyle
+  3
+ACDB_MLEADERSTYLE_CLASS
+ 90
+4095
+280
+0
+281
+0
+  0
+CLASS
+  1
+DICTIONARYVAR
+  2
+AcDbDictionaryVar
+  3
+ObjectDBX Classes
+ 90
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+CELLSTYLEMAP
+  2
+AcDbCellStyleMap
+  3
+ObjectDBX Classes
+ 90
+1152
+280
+0
+281
+0
+  0
+CLASS
+  1
+MENTALRAYRENDERSETTINGS
+  2
+AcDbMentalRayRenderSettings
+  3
+SCENEOE
+ 90
+1024
+280
+0
+281
+0
+  0
+CLASS
+  1
+ACDBDETAILVIEWSTYLE
+  2
+AcDbDetailViewStyle
+  3
+ObjectDBX Classes
+ 90
+1025
+280
+0
+281
+0
+  0
+CLASS
+  1
+ACDBSECTIONVIEWSTYLE
+  2
+AcDbSectionViewStyle
+  3
+ObjectDBX Classes
+ 90
+1025
+280
+0
+281
+0
+  0
+CLASS
+  1
+RASTERVARIABLES
+  2
+AcDbRasterVariables
+  3
+ISM
+ 90
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+ACDBPLACEHOLDER
+  2
+AcDbPlaceHolder
+  3
+ObjectDBX Classes
+ 90
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+LAYOUT
+  2
+AcDbLayout
+  3
+ObjectDBX Classes
+ 90
+0
+280
+0
+281
+0
+  0
+ENDSEC
+  0
+SECTION
+  2
+TABLES
+  0
+TABLE
+  2
+VPORT
+  5
+8
+330
+0
+100
+AcDbSymbolTable
+ 70
+1
+  0
+VPORT
+  5
+23
+330
+8
+100
+AcDbSymbolTableRecord
+100
+AcDbViewportTableRecord
+  2
+*Active
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 11
+1.0
+ 21
+1.0
+ 12
+297.0
+ 22
+210.0
+ 13
+0.0
+ 23
+0.0
+ 14
+0.5
+ 24
+0.5
+ 15
+0.5
+ 25
+0.5
+ 16
+0.0
+ 26
+0.0
+ 36
+1.0
+ 17
+0.0
+ 27
+0.0
+ 37
+0.0
+ 40
+480.0
+ 41
+1.34
+ 42
+50.0
+ 43
+0.0
+ 44
+0.0
+ 50
+0.0
+ 51
+0.0
+ 71
+0
+ 72
+1000
+ 73
+1
+ 74
+3
+ 75
+0
+ 76
+0
+ 77
+0
+ 78
+0
+281
+0
+ 65
+0
+146
+0.0
+  0
+ENDTAB
+  0
+TABLE
+  2
+LTYPE
+  5
+2
+330
+0
+100
+AcDbSymbolTable
+ 70
+3
+  0
+LTYPE
+  5
+24
+330
+2
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+ByBlock
+ 70
+0
+  3
+
+ 72
+65
+ 73
+0
+ 40
+0.0
+  0
+LTYPE
+  5
+25
+330
+2
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+ByLayer
+ 70
+0
+  3
+
+ 72
+65
+ 73
+0
+ 40
+0.0
+  0
+LTYPE
+  5
+26
+330
+2
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+Continuous
+ 70
+0
+  3
+
+ 72
+65
+ 73
+0
+ 40
+0.0
+  0
+ENDTAB
+  0
+TABLE
+  2
+LAYER
+  5
+1
+330
+0
+100
+AcDbSymbolTable
+ 70
+18
+  0
+LAYER
+  5
+27
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+0
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+28
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+Defpoints
+ 70
+0
+ 62
+7
+  6
+Continuous
+290
+0
+370
+-3
+390
+13
+  0
+LAYER
+  5
+30
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+MARCO_A2
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+31
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+RED_PLANTA
+ 70
+0
+ 62
+4
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+32
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+PLANTA
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+33
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+SIMBOLOGIA
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+34
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+RED_ISOMETRICA
+ 70
+0
+ 62
+3
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+35
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+VALVULAS
+ 70
+0
+ 62
+2
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+36
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+FITTINGS
+ 70
+0
+ 62
+5
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+37
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARTEFACTOS
+ 70
+0
+ 62
+6
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+38
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ROTULOS_TRAMOS
+ 70
+0
+ 62
+4
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+39
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ANOTACIONES
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+3A
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+VENTILACION
+ 70
+0
+ 62
+5
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+3B
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+NOTAS
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+3C
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+CUADRO_TRAMOS
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+3D
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+POTENCIA
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+3E
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+CAJETIN
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+-3
+390
+13
+  0
+LAYER
+  5
+3F
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+UBICACION
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+-3
+390
+13
+  0
+ENDTAB
+  0
+TABLE
+  2
+STYLE
+  5
+5
+330
+0
+100
+AcDbSymbolTable
+ 70
+2
+  0
+STYLE
+  5
+29
+330
+5
+100
+AcDbSymbolTableRecord
+100
+AcDbTextStyleTableRecord
+  2
+Standard
+ 70
+0
+ 40
+0.0
+ 41
+1.0
+ 50
+0.0
+ 71
+0
+ 42
+2.5
+  3
+txt
+  4
+
+  0
+STYLE
+  5
+2F
+330
+5
+100
+AcDbSymbolTableRecord
+100
+AcDbTextStyleTableRecord
+  2
+GASPLAN
+ 70
+0
+ 40
+0.0
+ 41
+1.0
+ 50
+0.0
+ 71
+0
+ 42
+2.5
+  3
+arial.ttf
+  4
+
+  0
+ENDTAB
+  0
+TABLE
+  2
+VIEW
+  5
+7
+330
+0
+100
+AcDbSymbolTable
+ 70
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+UCS
+  5
+6
+330
+0
+100
+AcDbSymbolTable
+ 70
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+APPID
+  5
+3
+330
+0
+100
+AcDbSymbolTable
+ 70
+3
+  0
+APPID
+  5
+2A
+330
+3
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+ACAD
+ 70
+0
+  0
+APPID
+  5
+40
+330
+3
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+HATCHBACKGROUNDCOLOR
+ 70
+0
+  0
+APPID
+  5
+41
+330
+3
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+EZDXF
+ 70
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+DIMSTYLE
+  5
+4
+330
+0
+100
+AcDbSymbolTable
+ 70
+1
+100
+AcDbDimStyleTable
+  0
+DIMSTYLE
+105
+2B
+330
+4
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+Standard
+ 70
+0
+  3
+
+  4
+
+ 40
+1.0
+ 41
+2.5
+ 42
+0.625
+ 43
+3.75
+ 44
+1.25
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+140
+2.5
+141
+2.5
+142
+0.0
+143
+0.03937007874
+144
+1.0
+145
+0.0
+146
+1.0
+147
+0.625
+148
+0.0
+ 71
+0
+ 72
+0
+ 73
+0
+ 74
+0
+ 75
+0
+ 76
+0
+ 77
+1
+ 78
+8
+ 79
+3
+170
+0
+171
+3
+172
+1
+173
+0
+174
+0
+175
+0
+176
+0
+177
+0
+178
+0
+179
+2
+271
+2
+272
+2
+273
+2
+274
+3
+275
+0
+276
+0
+277
+2
+278
+44
+279
+0
+280
+0
+281
+0
+282
+0
+283
+0
+284
+8
+285
+0
+286
+0
+288
+0
+289
+3
+371
+-2
+372
+-2
+  0
+ENDTAB
+  0
+TABLE
+  2
+BLOCK_RECORD
+  5
+9
+330
+0
+100
+AcDbSymbolTable
+ 70
+2
+  0
+BLOCK_RECORD
+  5
+17
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*Model_Space
+340
+1A
+  0
+BLOCK_RECORD
+  5
+1B
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*Paper_Space
+340
+1E
+  0
+ENDTAB
+  0
+ENDSEC
+  0
+SECTION
+  2
+BLOCKS
+  0
+BLOCK
+  5
+18
+330
+17
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*Model_Space
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*Model_Space
+  1
+
+  0
+ENDBLK
+  5
+19
+330
+17
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1C
+330
+1B
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*Paper_Space
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*Paper_Space
+  1
+
+  0
+ENDBLK
+  5
+1D
+330
+1B
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+ENDSEC
+  0
+SECTION
+  2
+ENTITIES
+  0
+LINE
+  5
+A000
+330
+17
+100
+AcDbEntity
+  8
+MARCO_A2
+100
+AcDbLine
+ 10
+27.513
+ 20
+410.126
+ 30
+0
+ 11
+580.949
+ 21
+410.126
+ 31
+0
+  0
+LINE
+  5
+A001
+330
+17
+100
+AcDbEntity
+  8
+MARCO_A2
+100
+AcDbLine
+ 10
+580.949
+ 20
+410.126
+ 30
+0
+ 11
+580.949
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A002
+330
+17
+100
+AcDbEntity
+  8
+MARCO_A2
+100
+AcDbLine
+ 10
+580.949
+ 20
+9.521
+ 30
+0
+ 11
+27.513
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A003
+330
+17
+100
+AcDbEntity
+  8
+MARCO_A2
+100
+AcDbLine
+ 10
+27.513
+ 20
+9.521
+ 30
+0
+ 11
+27.513
+ 21
+410.126
+ 31
+0
+  0
+MTEXT
+  5
+A004
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+36.331
+ 20
+396.373
+ 30
+0
+ 40
+5.078
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+PLANTA ESQUEMÁTICA DE LA RED
+  0
+MTEXT
+  5
+A005
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+36.331
+ 20
+389.673
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+PROYECCIÓN EN PLANTA · SIN RECINTOS ARQUITECTÓNICOS · SIN ESCALA
+  0
+LINE
+  5
+A006
+330
+17
+100
+AcDbEntity
+  8
+RED_PLANTA
+100
+AcDbLine
+ 10
+74.955
+ 20
+365.693
+ 30
+0
+ 11
+201.939
+ 21
+365.693
+ 31
+0
+  0
+LINE
+  5
+A007
+330
+17
+100
+AcDbEntity
+  8
+RED_PLANTA
+100
+AcDbLine
+ 10
+201.939
+ 20
+365.693
+ 30
+0
+ 11
+281.303
+ 21
+365.693
+ 31
+0
+  0
+LINE
+  5
+A008
+330
+17
+100
+AcDbEntity
+  8
+RED_PLANTA
+100
+AcDbLine
+ 10
+201.939
+ 20
+365.693
+ 30
+0
+ 11
+201.939
+ 21
+302.217
+ 31
+0
+  0
+LINE
+  5
+A009
+330
+17
+100
+AcDbEntity
+  8
+RED_PLANTA
+100
+AcDbLine
+ 10
+281.303
+ 20
+365.693
+ 30
+0
+ 11
+281.303
+ 21
+302.217
+ 31
+0
+  0
+MTEXT
+  5
+A00A
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+138.447
+ 20
+367.809
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-AB
+  0
+MTEXT
+  5
+A00B
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+241.621
+ 20
+367.809
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-BC
+  0
+MTEXT
+  5
+A00C
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+201.939
+ 20
+336.071
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-BD
+  0
+MTEXT
+  5
+A00D
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+281.303
+ 20
+336.071
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-CE
+  0
+MTEXT
+  5
+A00E
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+201.939
+ 20
+304.332
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-DF
+  0
+CIRCLE
+  5
+A00F
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbCircle
+ 10
+74.955
+ 20
+365.693
+ 30
+0
+ 40
+1.058
+  0
+MTEXT
+  5
+A010
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+77.777
+ 20
+361.108
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+A
+  0
+CIRCLE
+  5
+A011
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbCircle
+ 10
+201.939
+ 20
+365.693
+ 30
+0
+ 40
+1.058
+  0
+MTEXT
+  5
+A012
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+204.761
+ 20
+361.108
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+B
+  0
+CIRCLE
+  5
+A013
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbCircle
+ 10
+281.303
+ 20
+365.693
+ 30
+0
+ 40
+1.058
+  0
+MTEXT
+  5
+A014
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+284.125
+ 20
+361.108
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+C
+  0
+CIRCLE
+  5
+A015
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbCircle
+ 10
+281.303
+ 20
+302.217
+ 30
+0
+ 40
+1.058
+  0
+MTEXT
+  5
+A016
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+284.125
+ 20
+297.632
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+E
+  0
+CIRCLE
+  5
+A017
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbCircle
+ 10
+201.939
+ 20
+302.217
+ 30
+0
+ 40
+1.058
+  0
+MTEXT
+  5
+A018
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+204.761
+ 20
+297.632
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+D/F
+  0
+MTEXT
+  5
+A019
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+38.095
+ 20
+273.652
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+PLANTA ESQUEMÁTICA: NODOS SUPERPUESTOS EN ALTURA SE INDICAN CON /.
+  0
+MTEXT
+  5
+A01A
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+38.095
+ 20
+267.305
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+NO SUSTITUYE EL PLANO DE ARQUITECTURA.
+  0
+LINE
+  5
+A01B
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+405.189
+ 30
+0
+ 11
+579.538
+ 21
+405.189
+ 31
+0
+  0
+LINE
+  5
+A01C
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+579.538
+ 20
+405.189
+ 30
+0
+ 11
+579.538
+ 21
+319.496
+ 31
+0
+  0
+LINE
+  5
+A01D
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+579.538
+ 20
+319.496
+ 30
+0
+ 11
+458.551
+ 21
+319.496
+ 31
+0
+  0
+LINE
+  5
+A01E
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+319.496
+ 30
+0
+ 11
+458.551
+ 21
+405.189
+ 31
+0
+  0
+LINE
+  5
+A01F
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+395.668
+ 30
+0
+ 11
+579.538
+ 21
+395.668
+ 31
+0
+  0
+MTEXT
+  5
+A020
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+519.045
+ 20
+398.489
+ 30
+0
+ 40
+6.03
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+SIMBOLOGÍA
+  0
+LINE
+  5
+A021
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+386.146
+ 30
+0
+ 11
+579.538
+ 21
+386.146
+ 31
+0
+  0
+LINE
+  5
+A022
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+478.657
+ 20
+395.668
+ 30
+0
+ 11
+478.657
+ 21
+386.146
+ 31
+0
+  0
+MTEXT
+  5
+A023
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+482.537
+ 20
+389.673
+ 30
+0
+ 40
+3.745
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+TUBERÍA A LA VISTA
+  0
+LINE
+  5
+A024
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+462.784
+ 20
+390.907
+ 30
+0
+ 11
+474.071
+ 21
+390.907
+ 31
+0
+  0
+LINE
+  5
+A025
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+376.625
+ 30
+0
+ 11
+579.538
+ 21
+376.625
+ 31
+0
+  0
+LINE
+  5
+A026
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+478.657
+ 20
+386.146
+ 30
+0
+ 11
+478.657
+ 21
+376.625
+ 31
+0
+  0
+MTEXT
+  5
+A027
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+482.537
+ 20
+380.151
+ 30
+0
+ 40
+3.745
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+VÁLVULA (LLAVE)
+  0
+LINE
+  5
+A028
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+464.9
+ 20
+383.501
+ 30
+0
+ 11
+468.428
+ 21
+381.385
+ 31
+0
+  0
+LINE
+  5
+A029
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+468.428
+ 20
+381.385
+ 30
+0
+ 11
+464.9
+ 21
+379.27
+ 31
+0
+  0
+LINE
+  5
+A02A
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+464.9
+ 20
+379.27
+ 30
+0
+ 11
+464.9
+ 21
+383.501
+ 31
+0
+  0
+LINE
+  5
+A02B
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+471.955
+ 20
+383.501
+ 30
+0
+ 11
+468.428
+ 21
+381.385
+ 31
+0
+  0
+LINE
+  5
+A02C
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+468.428
+ 20
+381.385
+ 30
+0
+ 11
+471.955
+ 21
+379.27
+ 31
+0
+  0
+LINE
+  5
+A02D
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+471.955
+ 20
+379.27
+ 30
+0
+ 11
+471.955
+ 21
+383.501
+ 31
+0
+  0
+LINE
+  5
+A02E
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+468.428
+ 20
+381.385
+ 30
+0
+ 11
+468.428
+ 21
+376.096
+ 31
+0
+  0
+LINE
+  5
+A02F
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+466.664
+ 20
+376.096
+ 30
+0
+ 11
+470.191
+ 21
+376.096
+ 31
+0
+  0
+LINE
+  5
+A030
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+367.103
+ 30
+0
+ 11
+579.538
+ 21
+367.103
+ 31
+0
+  0
+LINE
+  5
+A031
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+478.657
+ 20
+376.625
+ 30
+0
+ 11
+478.657
+ 21
+367.103
+ 31
+0
+  0
+MTEXT
+  5
+A032
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+482.537
+ 20
+370.63
+ 30
+0
+ 40
+3.745
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+TEE / DERIVACIÓN
+  0
+LINE
+  5
+A033
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+463.489
+ 20
+371.864
+ 30
+0
+ 11
+473.366
+ 21
+371.864
+ 31
+0
+  0
+LINE
+  5
+A034
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+468.428
+ 20
+371.864
+ 30
+0
+ 11
+468.428
+ 21
+376.096
+ 31
+0
+  0
+LINE
+  5
+A035
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+357.582
+ 30
+0
+ 11
+579.538
+ 21
+357.582
+ 31
+0
+  0
+LINE
+  5
+A036
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+478.657
+ 20
+367.103
+ 30
+0
+ 11
+478.657
+ 21
+357.582
+ 31
+0
+  0
+MTEXT
+  5
+A037
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+482.537
+ 20
+361.108
+ 30
+0
+ 40
+3.745
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+REGULADOR (REFERENCIA)
+  0
+CIRCLE
+  5
+A038
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbCircle
+ 10
+468.428
+ 20
+362.343
+ 30
+0
+ 40
+1.764
+  0
+LINE
+  5
+A039
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+468.428
+ 20
+366.574
+ 30
+0
+ 11
+468.428
+ 21
+364.106
+ 31
+0
+  0
+LINE
+  5
+A03A
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+348.06
+ 30
+0
+ 11
+579.538
+ 21
+348.06
+ 31
+0
+  0
+LINE
+  5
+A03B
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+478.657
+ 20
+357.582
+ 30
+0
+ 11
+478.657
+ 21
+348.06
+ 31
+0
+  0
+MTEXT
+  5
+A03C
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+482.537
+ 20
+351.587
+ 30
+0
+ 40
+3.745
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+ARTEFACTO CONECTADO
+  0
+LINE
+  5
+A03D
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+464.195
+ 20
+355.995
+ 30
+0
+ 11
+472.66
+ 21
+355.995
+ 31
+0
+  0
+LINE
+  5
+A03E
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+472.66
+ 20
+355.995
+ 30
+0
+ 11
+472.66
+ 21
+349.647
+ 31
+0
+  0
+LINE
+  5
+A03F
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+472.66
+ 20
+349.647
+ 30
+0
+ 11
+464.195
+ 21
+349.647
+ 31
+0
+  0
+LINE
+  5
+A040
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+464.195
+ 20
+349.647
+ 30
+0
+ 11
+464.195
+ 21
+355.995
+ 31
+0
+  0
+MTEXT
+  5
+A041
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+468.428
+ 20
+351.411
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+CF
+  0
+LINE
+  5
+A042
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+338.539
+ 30
+0
+ 11
+579.538
+ 21
+338.539
+ 31
+0
+  0
+LINE
+  5
+A043
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+478.657
+ 20
+348.06
+ 30
+0
+ 11
+478.657
+ 21
+338.539
+ 31
+0
+  0
+MTEXT
+  5
+A044
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+482.537
+ 20
+342.065
+ 30
+0
+ 40
+3.745
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+REJILLA DE VENTILACIÓN
+  0
+LINE
+  5
+A045
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+463.842
+ 20
+346.474
+ 30
+0
+ 11
+473.013
+ 21
+346.474
+ 31
+0
+  0
+LINE
+  5
+A046
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+473.013
+ 20
+346.474
+ 30
+0
+ 11
+473.013
+ 21
+340.126
+ 31
+0
+  0
+LINE
+  5
+A047
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+473.013
+ 20
+340.126
+ 30
+0
+ 11
+463.842
+ 21
+340.126
+ 31
+0
+  0
+LINE
+  5
+A048
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+463.842
+ 20
+340.126
+ 30
+0
+ 11
+463.842
+ 21
+346.474
+ 31
+0
+  0
+LINE
+  5
+A049
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+464.9
+ 20
+346.121
+ 30
+0
+ 11
+464.9
+ 21
+340.479
+ 31
+0
+  0
+LINE
+  5
+A04A
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+466.664
+ 20
+346.121
+ 30
+0
+ 11
+466.664
+ 21
+340.479
+ 31
+0
+  0
+LINE
+  5
+A04B
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+468.428
+ 20
+346.121
+ 30
+0
+ 11
+468.428
+ 21
+340.479
+ 31
+0
+  0
+LINE
+  5
+A04C
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+470.191
+ 20
+346.121
+ 30
+0
+ 11
+470.191
+ 21
+340.479
+ 31
+0
+  0
+LINE
+  5
+A04D
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+471.955
+ 20
+346.121
+ 30
+0
+ 11
+471.955
+ 21
+340.479
+ 31
+0
+  0
+LINE
+  5
+A04E
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+329.018
+ 30
+0
+ 11
+579.538
+ 21
+329.018
+ 31
+0
+  0
+LINE
+  5
+A04F
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+478.657
+ 20
+338.539
+ 30
+0
+ 11
+478.657
+ 21
+329.018
+ 31
+0
+  0
+MTEXT
+  5
+A050
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+482.537
+ 20
+332.544
+ 30
+0
+ 40
+3.745
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+VENTILACIÓN EN PUERTA/MURO
+  0
+LINE
+  5
+A051
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+463.137
+ 20
+336.599
+ 30
+0
+ 11
+473.719
+ 21
+336.599
+ 31
+0
+  0
+LINE
+  5
+A052
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+473.719
+ 20
+336.599
+ 30
+0
+ 11
+473.719
+ 21
+330.957
+ 31
+0
+  0
+LINE
+  5
+A053
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+473.719
+ 20
+330.957
+ 30
+0
+ 11
+463.137
+ 21
+330.957
+ 31
+0
+  0
+LINE
+  5
+A054
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+463.137
+ 20
+330.957
+ 30
+0
+ 11
+463.137
+ 21
+336.599
+ 31
+0
+  0
+LINE
+  5
+A055
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+464.195
+ 20
+336.599
+ 30
+0
+ 11
+465.958
+ 21
+330.957
+ 31
+0
+  0
+LINE
+  5
+A056
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+466.311
+ 20
+336.599
+ 30
+0
+ 11
+468.075
+ 21
+330.957
+ 31
+0
+  0
+LINE
+  5
+A057
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+468.428
+ 20
+336.599
+ 30
+0
+ 11
+470.191
+ 21
+330.957
+ 31
+0
+  0
+LINE
+  5
+A058
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+470.544
+ 20
+336.599
+ 30
+0
+ 11
+472.308
+ 21
+330.957
+ 31
+0
+  0
+LINE
+  5
+A059
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+472.66
+ 20
+336.599
+ 30
+0
+ 11
+474.424
+ 21
+330.957
+ 31
+0
+  0
+LINE
+  5
+A05A
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+458.551
+ 20
+319.496
+ 30
+0
+ 11
+579.538
+ 21
+319.496
+ 31
+0
+  0
+LINE
+  5
+A05B
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbLine
+ 10
+478.657
+ 20
+329.018
+ 30
+0
+ 11
+478.657
+ 21
+319.496
+ 31
+0
+  0
+MTEXT
+  5
+A05C
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+482.537
+ 20
+323.023
+ 30
+0
+ 40
+3.745
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+IDENTIFICADOR DE TRAMO
+  0
+MTEXT
+  5
+A05D
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+468.428
+ 20
+322.846
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-AB
+  0
+MTEXT
+  5
+A05E
+330
+17
+100
+AcDbEntity
+  8
+SIMBOLOGIA
+100
+AcDbMText
+ 10
+458.904
+ 20
+314.207
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Símbolos esquemáticos; cotejar con Cuadro I, D.S. 66.
+  0
+MTEXT
+  5
+A05F
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+328.04
+ 20
+302.922
+ 30
+0
+ 40
+4.761
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+ISOMÉTRICO DE LA RED DE GAS
+  0
+MTEXT
+  5
+A060
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+328.04
+ 20
+296.222
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+LONGITUDES EN METROS · DIÁMETROS NOMINALES
+  0
+LINE
+  5
+A061
+330
+17
+100
+AcDbEntity
+  8
+RED_ISOMETRICA
+100
+AcDbLine
+ 10
+346.488
+ 20
+271.36
+ 30
+0
+ 11
+463.807
+ 21
+203.652
+ 31
+0
+  0
+LINE
+  5
+A062
+330
+17
+100
+AcDbEntity
+  8
+RED_ISOMETRICA
+100
+AcDbLine
+ 10
+463.807
+ 20
+203.652
+ 30
+0
+ 11
+537.104
+ 21
+161.335
+ 31
+0
+  0
+LINE
+  5
+A063
+330
+17
+100
+AcDbEntity
+  8
+RED_ISOMETRICA
+100
+AcDbLine
+ 10
+463.807
+ 20
+203.652
+ 30
+0
+ 11
+405.148
+ 21
+169.798
+ 31
+0
+  0
+LINE
+  5
+A064
+330
+17
+100
+AcDbEntity
+  8
+RED_ISOMETRICA
+100
+AcDbLine
+ 10
+537.104
+ 20
+161.335
+ 30
+0
+ 11
+478.445
+ 21
+127.481
+ 31
+0
+  0
+LINE
+  5
+A065
+330
+17
+100
+AcDbEntity
+  8
+RED_ISOMETRICA
+100
+AcDbLine
+ 10
+405.148
+ 20
+169.798
+ 30
+0
+ 11
+405.148
+ 21
+203.652
+ 31
+0
+  0
+LINE
+  5
+A066
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+403.137
+ 20
+241.103
+ 30
+0
+ 11
+405.148
+ 21
+237.506
+ 31
+0
+  0
+LINE
+  5
+A067
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+405.148
+ 20
+237.506
+ 30
+0
+ 11
+401.021
+ 21
+237.436
+ 31
+0
+  0
+LINE
+  5
+A068
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+401.021
+ 20
+237.436
+ 30
+0
+ 11
+403.137
+ 21
+241.103
+ 31
+0
+  0
+LINE
+  5
+A069
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+409.239
+ 20
+237.577
+ 30
+0
+ 11
+405.148
+ 21
+237.506
+ 31
+0
+  0
+LINE
+  5
+A06A
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+405.148
+ 20
+237.506
+ 30
+0
+ 11
+407.123
+ 21
+233.909
+ 31
+0
+  0
+LINE
+  5
+A06B
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+407.123
+ 20
+233.909
+ 30
+0
+ 11
+409.239
+ 21
+237.577
+ 31
+0
+  0
+LINE
+  5
+A06C
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+405.148
+ 20
+237.506
+ 30
+0
+ 11
+402.502
+ 21
+232.922
+ 31
+0
+  0
+LINE
+  5
+A06D
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+400.95
+ 20
+233.804
+ 30
+0
+ 11
+404.019
+ 21
+232.04
+ 31
+0
+  0
+LINE
+  5
+A06E
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+498.445
+ 20
+186.091
+ 30
+0
+ 11
+500.456
+ 21
+182.494
+ 31
+0
+  0
+LINE
+  5
+A06F
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+500.456
+ 20
+182.494
+ 30
+0
+ 11
+496.329
+ 21
+182.423
+ 31
+0
+  0
+LINE
+  5
+A070
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+496.329
+ 20
+182.423
+ 30
+0
+ 11
+498.445
+ 21
+186.091
+ 31
+0
+  0
+LINE
+  5
+A071
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+504.547
+ 20
+182.564
+ 30
+0
+ 11
+500.456
+ 21
+182.494
+ 31
+0
+  0
+LINE
+  5
+A072
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+500.456
+ 20
+182.494
+ 30
+0
+ 11
+502.431
+ 21
+178.897
+ 31
+0
+  0
+LINE
+  5
+A073
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+502.431
+ 20
+178.897
+ 30
+0
+ 11
+504.547
+ 21
+182.564
+ 31
+0
+  0
+LINE
+  5
+A074
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+500.456
+ 20
+182.494
+ 30
+0
+ 11
+497.81
+ 21
+177.909
+ 31
+0
+  0
+LINE
+  5
+A075
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+496.258
+ 20
+178.791
+ 30
+0
+ 11
+499.327
+ 21
+177.028
+ 31
+0
+  0
+LINE
+  5
+A076
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+438.586
+ 20
+186.655
+ 30
+0
+ 11
+434.46
+ 21
+186.725
+ 31
+0
+  0
+LINE
+  5
+A077
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+434.46
+ 20
+186.725
+ 30
+0
+ 11
+436.47
+ 21
+190.322
+ 31
+0
+  0
+LINE
+  5
+A078
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+436.47
+ 20
+190.322
+ 30
+0
+ 11
+438.586
+ 21
+186.655
+ 31
+0
+  0
+LINE
+  5
+A079
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+432.484
+ 20
+183.128
+ 30
+0
+ 11
+434.46
+ 21
+186.725
+ 31
+0
+  0
+LINE
+  5
+A07A
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+434.46
+ 20
+186.725
+ 30
+0
+ 11
+430.368
+ 21
+186.796
+ 31
+0
+  0
+LINE
+  5
+A07B
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+430.368
+ 20
+186.796
+ 30
+0
+ 11
+432.484
+ 21
+183.128
+ 31
+0
+  0
+LINE
+  5
+A07C
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+434.46
+ 20
+186.725
+ 30
+0
+ 11
+431.814
+ 21
+191.31
+ 31
+0
+  0
+LINE
+  5
+A07D
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+433.331
+ 20
+192.191
+ 30
+0
+ 11
+430.297
+ 21
+190.428
+ 31
+0
+  0
+LINE
+  5
+A07E
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+511.884
+ 20
+144.338
+ 30
+0
+ 11
+507.792
+ 21
+144.408
+ 31
+0
+  0
+LINE
+  5
+A07F
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+507.792
+ 20
+144.408
+ 30
+0
+ 11
+509.768
+ 21
+148.005
+ 31
+0
+  0
+LINE
+  5
+A080
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+509.768
+ 20
+148.005
+ 30
+0
+ 11
+511.884
+ 21
+144.338
+ 31
+0
+  0
+LINE
+  5
+A081
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+505.782
+ 20
+140.811
+ 30
+0
+ 11
+507.792
+ 21
+144.408
+ 31
+0
+  0
+LINE
+  5
+A082
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+507.792
+ 20
+144.408
+ 30
+0
+ 11
+503.665
+ 21
+144.479
+ 31
+0
+  0
+LINE
+  5
+A083
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+503.665
+ 20
+144.479
+ 30
+0
+ 11
+505.782
+ 21
+140.811
+ 31
+0
+  0
+LINE
+  5
+A084
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+507.792
+ 20
+144.408
+ 30
+0
+ 11
+505.147
+ 21
+148.992
+ 31
+0
+  0
+LINE
+  5
+A085
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+506.664
+ 20
+149.874
+ 30
+0
+ 11
+503.595
+ 21
+148.111
+ 31
+0
+  0
+LINE
+  5
+A086
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+403.031
+ 20
+183.199
+ 30
+0
+ 11
+405.148
+ 21
+186.725
+ 31
+0
+  0
+LINE
+  5
+A087
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+405.148
+ 20
+186.725
+ 30
+0
+ 11
+407.264
+ 21
+183.199
+ 31
+0
+  0
+LINE
+  5
+A088
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+407.264
+ 20
+183.199
+ 30
+0
+ 11
+403.031
+ 21
+183.199
+ 31
+0
+  0
+LINE
+  5
+A089
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+403.031
+ 20
+190.252
+ 30
+0
+ 11
+405.148
+ 21
+186.725
+ 31
+0
+  0
+LINE
+  5
+A08A
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+405.148
+ 20
+186.725
+ 30
+0
+ 11
+407.264
+ 21
+190.252
+ 31
+0
+  0
+LINE
+  5
+A08B
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+407.264
+ 20
+190.252
+ 30
+0
+ 11
+403.031
+ 21
+190.252
+ 31
+0
+  0
+LINE
+  5
+A08C
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+405.148
+ 20
+186.725
+ 30
+0
+ 11
+410.438
+ 21
+186.725
+ 31
+0
+  0
+LINE
+  5
+A08D
+330
+17
+100
+AcDbEntity
+  8
+VALVULAS
+100
+AcDbLine
+ 10
+410.438
+ 20
+184.962
+ 30
+0
+ 11
+410.438
+ 21
+188.489
+ 31
+0
+  0
+CIRCLE
+  5
+A08E
+330
+17
+100
+AcDbEntity
+  8
+RED_ISOMETRICA
+100
+AcDbCircle
+ 10
+346.488
+ 20
+271.36
+ 30
+0
+ 40
+1.058
+  0
+MTEXT
+  5
+A08F
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+349.31
+ 20
+274.887
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+A
+  0
+CIRCLE
+  5
+A090
+330
+17
+100
+AcDbEntity
+  8
+FITTINGS
+100
+AcDbCircle
+ 10
+463.807
+ 20
+203.652
+ 30
+0
+ 40
+1.764
+  0
+MTEXT
+  5
+A091
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+466.629
+ 20
+207.179
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+B
+  0
+CIRCLE
+  5
+A092
+330
+17
+100
+AcDbEntity
+  8
+FITTINGS
+100
+AcDbCircle
+ 10
+537.104
+ 20
+161.335
+ 30
+0
+ 40
+1.764
+  0
+MTEXT
+  5
+A093
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+539.926
+ 20
+164.861
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+C
+  0
+CIRCLE
+  5
+A094
+330
+17
+100
+AcDbEntity
+  8
+RED_ISOMETRICA
+100
+AcDbCircle
+ 10
+478.445
+ 20
+127.481
+ 30
+0
+ 40
+1.058
+  0
+MTEXT
+  5
+A095
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+481.267
+ 20
+131.008
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+E
+  0
+CIRCLE
+  5
+A096
+330
+17
+100
+AcDbEntity
+  8
+FITTINGS
+100
+AcDbCircle
+ 10
+405.148
+ 20
+169.798
+ 30
+0
+ 40
+1.764
+  0
+MTEXT
+  5
+A097
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+407.969
+ 20
+173.325
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+D
+  0
+CIRCLE
+  5
+A098
+330
+17
+100
+AcDbEntity
+  8
+RED_ISOMETRICA
+100
+AcDbCircle
+ 10
+405.148
+ 20
+203.652
+ 30
+0
+ 40
+1.058
+  0
+MTEXT
+  5
+A099
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+407.969
+ 20
+207.179
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+F
+  0
+LINE
+  5
+A09A
+330
+17
+100
+AcDbEntity
+  8
+RED_ISOMETRICA
+100
+AcDbLine
+ 10
+346.488
+ 20
+271.36
+ 30
+0
+ 11
+341.197
+ 21
+280.176
+ 31
+0
+  0
+LINE
+  5
+A09B
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbLine
+ 10
+306.277
+ 20
+292.166
+ 30
+0
+ 11
+346.841
+ 21
+292.166
+ 31
+0
+  0
+LINE
+  5
+A09C
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbLine
+ 10
+346.841
+ 20
+292.166
+ 30
+0
+ 11
+346.841
+ 21
+282.292
+ 31
+0
+  0
+LINE
+  5
+A09D
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbLine
+ 10
+346.841
+ 20
+282.292
+ 30
+0
+ 11
+306.277
+ 21
+282.292
+ 31
+0
+  0
+LINE
+  5
+A09E
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbLine
+ 10
+306.277
+ 20
+282.292
+ 30
+0
+ 11
+306.277
+ 21
+292.166
+ 31
+0
+  0
+MTEXT
+  5
+A09F
+330
+17
+100
+AcDbEntity
+  8
+PLANTA
+100
+AcDbMText
+ 10
+308.393
+ 20
+285.466
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+SUMINISTRO
+  0
+LINE
+  5
+A0A0
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+537.104
+ 20
+161.335
+ 30
+0
+ 11
+510.297
+ 21
+178.262
+ 31
+0
+  0
+LINE
+  5
+A0A1
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+504.3
+ 20
+181.436
+ 30
+0
+ 11
+517.351
+ 21
+181.436
+ 31
+0
+  0
+LINE
+  5
+A0A2
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+517.351
+ 20
+181.436
+ 30
+0
+ 11
+517.351
+ 21
+172.267
+ 31
+0
+  0
+LINE
+  5
+A0A3
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+517.351
+ 20
+172.267
+ 30
+0
+ 11
+504.3
+ 21
+172.267
+ 31
+0
+  0
+LINE
+  5
+A0A4
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+504.3
+ 20
+172.267
+ 30
+0
+ 11
+504.3
+ 21
+181.436
+ 31
+0
+  0
+MTEXT
+  5
+A0A5
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbMText
+ 10
+510.65
+ 20
+175.088
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+CF
+  0
+LINE
+  5
+A0A6
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+405.148
+ 20
+169.798
+ 30
+0
+ 11
+423.842
+ 21
+153.577
+ 31
+0
+  0
+LINE
+  5
+A0A7
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+417.838
+ 20
+156.751
+ 30
+0
+ 11
+430.889
+ 21
+156.751
+ 31
+0
+  0
+LINE
+  5
+A0A8
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+430.889
+ 20
+156.751
+ 30
+0
+ 11
+430.889
+ 21
+147.582
+ 31
+0
+  0
+LINE
+  5
+A0A9
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+430.889
+ 20
+147.582
+ 30
+0
+ 11
+417.838
+ 21
+147.582
+ 31
+0
+  0
+LINE
+  5
+A0AA
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+417.838
+ 20
+147.582
+ 30
+0
+ 11
+417.838
+ 21
+156.751
+ 31
+0
+  0
+MTEXT
+  5
+A0AB
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbMText
+ 10
+424.195
+ 20
+150.403
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+CO
+  0
+LINE
+  5
+A0AC
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+478.445
+ 20
+127.481
+ 30
+0
+ 11
+451.638
+ 21
+144.408
+ 31
+0
+  0
+LINE
+  5
+A0AD
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+445.649
+ 20
+147.582
+ 30
+0
+ 11
+458.7
+ 21
+147.582
+ 31
+0
+  0
+LINE
+  5
+A0AE
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+458.7
+ 20
+147.582
+ 30
+0
+ 11
+458.7
+ 21
+138.413
+ 31
+0
+  0
+LINE
+  5
+A0AF
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+458.7
+ 20
+138.413
+ 30
+0
+ 11
+445.649
+ 21
+138.413
+ 31
+0
+  0
+LINE
+  5
+A0B0
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+445.649
+ 20
+138.413
+ 30
+0
+ 11
+445.649
+ 21
+147.582
+ 31
+0
+  0
+MTEXT
+  5
+A0B1
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbMText
+ 10
+451.99
+ 20
+141.234
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+CA
+  0
+LINE
+  5
+A0B2
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+405.148
+ 20
+203.652
+ 30
+0
+ 11
+423.842
+ 21
+187.431
+ 31
+0
+  0
+LINE
+  5
+A0B3
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+417.838
+ 20
+190.605
+ 30
+0
+ 11
+430.889
+ 21
+190.605
+ 31
+0
+  0
+LINE
+  5
+A0B4
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+430.889
+ 20
+190.605
+ 30
+0
+ 11
+430.889
+ 21
+181.436
+ 31
+0
+  0
+LINE
+  5
+A0B5
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+430.889
+ 20
+181.436
+ 30
+0
+ 11
+417.838
+ 21
+181.436
+ 31
+0
+  0
+LINE
+  5
+A0B6
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbLine
+ 10
+417.838
+ 20
+181.436
+ 30
+0
+ 11
+417.838
+ 21
+190.605
+ 31
+0
+  0
+MTEXT
+  5
+A0B7
+330
+17
+100
+AcDbEntity
+  8
+ARTEFACTOS
+100
+AcDbMText
+ 10
+424.195
+ 20
+184.257
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+SE
+  0
+MTEXT
+  5
+A0B8
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+399.68
+ 20
+228.761
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-AB   Ø 3/8"
+  0
+MTEXT
+  5
+A0B9
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+399.68
+ 20
+224.529
+ 30
+0
+ 40
+2.856
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+L: 8,0 m
+  0
+MTEXT
+  5
+A0BA
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+494.988
+ 20
+173.748
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-BC   Ø 3/8"
+  0
+MTEXT
+  5
+A0BB
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+494.988
+ 20
+169.516
+ 30
+0
+ 40
+2.856
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+L: 5,0 m
+  0
+MTEXT
+  5
+A0BC
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+428.992
+ 20
+196.882
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-BD   Ø 1/2"
+  0
+MTEXT
+  5
+A0BD
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+428.992
+ 20
+192.65
+ 30
+0
+ 40
+2.856
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+L: 4,0 m
+  0
+MTEXT
+  5
+A0BE
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+502.325
+ 20
+154.564
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-CE   Ø 1/2"
+  0
+MTEXT
+  5
+A0BF
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+502.325
+ 20
+150.332
+ 30
+0
+ 40
+2.856
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+L: 4,0 m
+  0
+MTEXT
+  5
+A0C0
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+419.257
+ 20
+177.945
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-DF   Ø 1/2"
+  0
+MTEXT
+  5
+A0C1
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+419.257
+ 20
+173.713
+ 30
+0
+ 40
+2.856
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+L: 2,0 m
+  0
+MTEXT
+  5
+A0C2
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+328.04
+ 20
+106.146
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+ESQUEMA NO A ESCALA
+  0
+LINE
+  5
+A0C3
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+32.451
+ 20
+258.841
+ 30
+0
+ 11
+149.911
+ 21
+258.841
+ 31
+0
+  0
+LINE
+  5
+A0C4
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+149.911
+ 20
+258.841
+ 30
+0
+ 11
+149.911
+ 21
+30.68
+ 31
+0
+  0
+LINE
+  5
+A0C5
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+149.911
+ 20
+30.68
+ 30
+0
+ 11
+32.451
+ 21
+30.68
+ 31
+0
+  0
+LINE
+  5
+A0C6
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+32.451
+ 20
+30.68
+ 30
+0
+ 11
+32.451
+ 21
+258.841
+ 31
+0
+  0
+MTEXT
+  5
+A0C7
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+38.095
+ 20
+248.615
+ 30
+0
+ 40
+5.395
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+DETALLE DE VENTILACIÓN
+  0
+MTEXT
+  5
+A0C8
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+38.095
+ 20
+240.151
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+RECINTO: COCINA
+  0
+LINE
+  5
+A0C9
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+51.146
+ 20
+227.103
+ 30
+0
+ 11
+123.456
+ 21
+227.103
+ 31
+0
+  0
+LINE
+  5
+A0CA
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+123.456
+ 20
+227.103
+ 30
+0
+ 11
+123.456
+ 21
+160.101
+ 31
+0
+  0
+LINE
+  5
+A0CB
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+123.456
+ 20
+160.101
+ 30
+0
+ 11
+51.146
+ 21
+160.101
+ 31
+0
+  0
+LINE
+  5
+A0CC
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+51.146
+ 20
+160.101
+ 30
+0
+ 11
+51.146
+ 21
+227.103
+ 31
+0
+  0
+LINE
+  5
+A0CD
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+55.732
+ 20
+212.997
+ 30
+0
+ 11
+118.518
+ 21
+212.997
+ 31
+0
+  0
+LINE
+  5
+A0CE
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+56.084
+ 20
+177.028
+ 30
+0
+ 11
+119.223
+ 21
+177.028
+ 31
+0
+  0
+LINE
+  5
+A0CF
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+67.372
+ 20
+209.471
+ 30
+0
+ 11
+104.056
+ 21
+209.471
+ 31
+0
+  0
+LINE
+  5
+A0D0
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+67.372
+ 20
+205.945
+ 30
+0
+ 11
+104.056
+ 21
+205.945
+ 31
+0
+  0
+LINE
+  5
+A0D1
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+67.372
+ 20
+202.418
+ 30
+0
+ 11
+104.056
+ 21
+202.418
+ 31
+0
+  0
+LINE
+  5
+A0D2
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+67.372
+ 20
+198.892
+ 30
+0
+ 11
+104.056
+ 21
+198.892
+ 31
+0
+  0
+LINE
+  5
+A0D3
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+67.372
+ 20
+195.365
+ 30
+0
+ 11
+104.056
+ 21
+195.365
+ 31
+0
+  0
+LINE
+  5
+A0D4
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+67.372
+ 20
+191.839
+ 30
+0
+ 11
+104.056
+ 21
+191.839
+ 31
+0
+  0
+LINE
+  5
+A0D5
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+67.372
+ 20
+188.312
+ 30
+0
+ 11
+104.056
+ 21
+188.312
+ 31
+0
+  0
+LINE
+  5
+A0D6
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+67.372
+ 20
+184.786
+ 30
+0
+ 11
+104.056
+ 21
+184.786
+ 31
+0
+  0
+MTEXT
+  5
+A0D7
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+59.259
+ 20
+221.108
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+VENTILACIÓN SUPERIOR
+  0
+MTEXT
+  5
+A0D8
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+61.375
+ 20
+166.448
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+REJILLA INFERIOR
+  0
+MTEXT
+  5
+A0D9
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+39.859
+ 20
+149.521
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Aberturas disponibles declaradas:
+  0
+MTEXT
+  5
+A0DA
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+41.622
+ 20
+141.411
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Superior: 120,0 cm²
+  0
+MTEXT
+  5
+A0DB
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+41.622
+ 20
+134.005
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Inferior: 220,0 cm²
+  0
+MTEXT
+  5
+A0DC
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+41.622
+ 20
+126.599
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Total: 340,0 cm²
+  0
+LINE
+  5
+A0DD
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+38.8
+ 20
+120.605
+ 30
+0
+ 11
+143.209
+ 21
+120.605
+ 31
+0
+  0
+MTEXT
+  5
+A0DE
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+39.859
+ 20
+113.199
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Referencias ingresadas por el usuario:
+  0
+MTEXT
+  5
+A0DF
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+41.622
+ 20
+105.793
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Sup. 150,0 cm²  |  Inf. 150,0 cm²
+  0
+MTEXT
+  5
+A0E0
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+39.859
+ 20
+91.335
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+DIAGRAMA ESQUEMÁTICO
+  0
+MTEXT
+  5
+A0E1
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+39.859
+ 20
+84.635
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Sin verificación de exigencias normativas.
+  0
+MTEXT
+  5
+A0E2
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+39.859
+ 20
+72.645
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Las ventilaciones reales dependen del
+  0
+MTEXT
+  5
+A0E3
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+39.859
+ 20
+65.592
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+tipo de artefacto, recinto, ubicación
+  0
+MTEXT
+  5
+A0E4
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+39.859
+ 20
+58.539
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+y condiciones del D.S. 66.
+  0
+MTEXT
+  5
+A0E5
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbMText
+ 10
+37.037
+ 20
+35.617
+ 30
+0
+ 40
+6.03
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Detalle Ventilación
+  0
+LINE
+  5
+A0E6
+330
+17
+100
+AcDbEntity
+  8
+VENTILACION
+100
+AcDbLine
+ 10
+36.684
+ 20
+33.501
+ 30
+0
+ 11
+140.387
+ 21
+33.501
+ 31
+0
+  0
+LINE
+  5
+A0E7
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbLine
+ 10
+182.715
+ 20
+218.64
+ 30
+0
+ 11
+308.64
+ 21
+218.64
+ 31
+0
+  0
+LINE
+  5
+A0E8
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbLine
+ 10
+308.64
+ 20
+218.64
+ 30
+0
+ 11
+308.64
+ 21
+122.368
+ 31
+0
+  0
+LINE
+  5
+A0E9
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbLine
+ 10
+308.64
+ 20
+122.368
+ 30
+0
+ 11
+182.715
+ 21
+122.368
+ 31
+0
+  0
+LINE
+  5
+A0EA
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbLine
+ 10
+182.715
+ 20
+122.368
+ 30
+0
+ 11
+182.715
+ 21
+218.64
+ 31
+0
+  0
+MTEXT
+  5
+A0EB
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.064
+ 20
+209.471
+ 30
+0
+ 40
+4.761
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+NOTAS:
+  0
+MTEXT
+  5
+A0EC
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.417
+ 20
+198.892
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+1. ESQUEMA DE INSTALACIÓN INTERIOR GENERADO
+  0
+MTEXT
+  5
+A0ED
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.417
+ 20
+192.191
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+   A PARTIR DE TRAMOS Y NODOS DECLARADOS.
+  0
+MTEXT
+  5
+A0EE
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.417
+ 20
+185.491
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+2. LA PLANTA SUPERIOR ES UNA PROYECCIÓN
+  0
+MTEXT
+  5
+A0EF
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.417
+ 20
+178.791
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+   DE LA RED; NO INCLUYE OBRA CIVIL.
+  0
+MTEXT
+  5
+A0F0
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.417
+ 20
+172.091
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+3. DIÁMETROS NOMINALES Y LONGITUDES
+  0
+MTEXT
+  5
+A0F1
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.417
+ 20
+165.39
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+   SEGÚN LOS DATOS DE LA APLICACIÓN.
+  0
+MTEXT
+  5
+A0F2
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.417
+ 20
+158.69
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+4. SIMBOLOGÍA REFERENCIAL, PENDIENTE
+  0
+MTEXT
+  5
+A0F3
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.417
+ 20
+151.99
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+   DE CONTRASTE CON CUADRO I, D.S. 66.
+  0
+MTEXT
+  5
+A0F4
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.417
+ 20
+145.29
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+5. NO APTO PARA EJECUCIÓN, RECEPCIÓN
+  0
+MTEXT
+  5
+A0F5
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+189.417
+ 20
+138.589
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+   NI TRAMITACIÓN SIN REVISIÓN TÉCNICA.
+  0
+LINE
+  5
+A0F6
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbLine
+ 10
+194.708
+ 20
+131.537
+ 30
+0
+ 11
+231.039
+ 21
+131.537
+ 31
+0
+  0
+LINE
+  5
+A0F7
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbLine
+ 10
+253.261
+ 20
+131.537
+ 30
+0
+ 11
+298.411
+ 21
+131.537
+ 31
+0
+  0
+MTEXT
+  5
+A0F8
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+211.639
+ 20
+126.247
+ 30
+0
+ 40
+2.539
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+FIRMA PROPIETARIO
+  0
+MTEXT
+  5
+A0F9
+330
+17
+100
+AcDbEntity
+  8
+NOTAS
+100
+AcDbMText
+ 10
+276.189
+ 20
+126.247
+ 30
+0
+ 40
+2.539
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+FIRMA INSTALADOR
+  0
+LINE
+  5
+A0FA
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+110.025
+ 30
+0
+ 11
+308.64
+ 21
+110.025
+ 31
+0
+  0
+LINE
+  5
+A0FB
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+110.025
+ 30
+0
+ 11
+308.64
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A0FC
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+9.521
+ 30
+0
+ 11
+163.315
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A0FD
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+9.521
+ 30
+0
+ 11
+163.315
+ 21
+110.025
+ 31
+0
+  0
+LINE
+  5
+A0FE
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+98.388
+ 30
+0
+ 11
+308.64
+ 21
+98.388
+ 31
+0
+  0
+LINE
+  5
+A0FF
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+88.866
+ 30
+0
+ 11
+308.64
+ 21
+88.866
+ 31
+0
+  0
+MTEXT
+  5
+A100
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+235.977
+ 20
+101.562
+ 30
+0
+ 40
+5.078
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+TRAMOS DE CAÑERÍA PARA CÁLCULO
+  0
+LINE
+  5
+A101
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+204.232
+ 20
+98.388
+ 30
+0
+ 11
+204.232
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A102
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+238.447
+ 20
+98.388
+ 30
+0
+ 11
+238.447
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A103
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+272.662
+ 20
+98.388
+ 30
+0
+ 11
+272.662
+ 21
+9.521
+ 31
+0
+  0
+MTEXT
+  5
+A104
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+183.773
+ 20
+92.04
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+TRAMO
+  0
+MTEXT
+  5
+A105
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+221.339
+ 20
+92.04
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+MATERIAL
+  0
+MTEXT
+  5
+A106
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+255.554
+ 20
+92.04
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+LARGO (m)
+  0
+MTEXT
+  5
+A107
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+290.651
+ 20
+92.04
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+DIÁMETRO
+  0
+LINE
+  5
+A108
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+80.932
+ 30
+0
+ 11
+308.64
+ 21
+80.932
+ 31
+0
+  0
+MTEXT
+  5
+A109
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+183.773
+ 20
+83.154
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-AB
+  0
+MTEXT
+  5
+A10A
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+221.339
+ 20
+83.154
+ 30
+0
+ 40
+3.332
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+COBRE
+  0
+MTEXT
+  5
+A10B
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+255.554
+ 20
+83.154
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+8,0
+  0
+MTEXT
+  5
+A10C
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+290.651
+ 20
+83.154
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+3/8"
+  0
+LINE
+  5
+A10D
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+72.997
+ 30
+0
+ 11
+308.64
+ 21
+72.997
+ 31
+0
+  0
+MTEXT
+  5
+A10E
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+183.773
+ 20
+75.219
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-BC
+  0
+MTEXT
+  5
+A10F
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+221.339
+ 20
+75.219
+ 30
+0
+ 40
+3.332
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+COBRE
+  0
+MTEXT
+  5
+A110
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+255.554
+ 20
+75.219
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+5,0
+  0
+MTEXT
+  5
+A111
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+290.651
+ 20
+75.219
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+3/8"
+  0
+LINE
+  5
+A112
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+65.063
+ 30
+0
+ 11
+308.64
+ 21
+65.063
+ 31
+0
+  0
+MTEXT
+  5
+A113
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+183.773
+ 20
+67.285
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-BD
+  0
+MTEXT
+  5
+A114
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+221.339
+ 20
+67.285
+ 30
+0
+ 40
+3.332
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+COBRE
+  0
+MTEXT
+  5
+A115
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+255.554
+ 20
+67.285
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+4,0
+  0
+MTEXT
+  5
+A116
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+290.651
+ 20
+67.285
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+1/2"
+  0
+LINE
+  5
+A117
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+57.128
+ 30
+0
+ 11
+308.64
+ 21
+57.128
+ 31
+0
+  0
+MTEXT
+  5
+A118
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+183.773
+ 20
+59.35
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-CE
+  0
+MTEXT
+  5
+A119
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+221.339
+ 20
+59.35
+ 30
+0
+ 40
+3.332
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+COBRE
+  0
+MTEXT
+  5
+A11A
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+255.554
+ 20
+59.35
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+4,0
+  0
+MTEXT
+  5
+A11B
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+290.651
+ 20
+59.35
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+1/2"
+  0
+LINE
+  5
+A11C
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+49.194
+ 30
+0
+ 11
+308.64
+ 21
+49.194
+ 31
+0
+  0
+MTEXT
+  5
+A11D
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+183.773
+ 20
+51.416
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+T-DF
+  0
+MTEXT
+  5
+A11E
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+221.339
+ 20
+51.416
+ 30
+0
+ 40
+3.332
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+COBRE
+  0
+MTEXT
+  5
+A11F
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+255.554
+ 20
+51.416
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+2,0
+  0
+MTEXT
+  5
+A120
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbMText
+ 10
+290.651
+ 20
+51.416
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+1/2"
+  0
+LINE
+  5
+A121
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+41.259
+ 30
+0
+ 11
+308.64
+ 21
+41.259
+ 31
+0
+  0
+LINE
+  5
+A122
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+33.325
+ 30
+0
+ 11
+308.64
+ 21
+33.325
+ 31
+0
+  0
+LINE
+  5
+A123
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+25.39
+ 30
+0
+ 11
+308.64
+ 21
+25.39
+ 31
+0
+  0
+LINE
+  5
+A124
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+17.456
+ 30
+0
+ 11
+308.64
+ 21
+17.456
+ 31
+0
+  0
+LINE
+  5
+A125
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+163.315
+ 20
+9.521
+ 30
+0
+ 11
+308.64
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A126
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+90.277
+ 30
+0
+ 11
+388.357
+ 21
+90.277
+ 31
+0
+  0
+LINE
+  5
+A127
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+388.357
+ 20
+90.277
+ 30
+0
+ 11
+388.357
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A128
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+388.357
+ 20
+9.521
+ 30
+0
+ 11
+308.64
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A129
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+9.521
+ 30
+0
+ 11
+308.64
+ 21
+90.277
+ 31
+0
+  0
+LINE
+  5
+A12A
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+79.345
+ 30
+0
+ 11
+388.357
+ 21
+79.345
+ 31
+0
+  0
+MTEXT
+  5
+A12B
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+348.499
+ 20
+82.872
+ 30
+0
+ 40
+4.443
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+POTENCIA INSTALADA
+  0
+LINE
+  5
+A12C
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbLine
+ 10
+361.197
+ 20
+79.345
+ 30
+0
+ 11
+361.197
+ 21
+9.521
+ 31
+0
+  0
+MTEXT
+  5
+A12D
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+334.39
+ 20
+72.997
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+ARTEFACTO
+  0
+MTEXT
+  5
+A12E
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+374.601
+ 20
+72.997
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+kW
+  0
+LINE
+  5
+A12F
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+68.766
+ 30
+0
+ 11
+388.357
+ 21
+68.766
+ 31
+0
+  0
+LINE
+  5
+A130
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+58.539
+ 30
+0
+ 11
+388.357
+ 21
+58.539
+ 31
+0
+  0
+MTEXT
+  5
+A131
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+311.462
+ 20
+61.008
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Calefón
+  0
+MTEXT
+  5
+A132
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+385.888
+ 20
+61.008
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+9
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+20,0
+  0
+LINE
+  5
+A133
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+51.486
+ 30
+0
+ 11
+388.357
+ 21
+51.486
+ 31
+0
+  0
+MTEXT
+  5
+A134
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+311.462
+ 20
+53.955
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Cocina
+  0
+MTEXT
+  5
+A135
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+385.888
+ 20
+53.955
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+9
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+14,0
+  0
+LINE
+  5
+A136
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+44.433
+ 30
+0
+ 11
+388.357
+ 21
+44.433
+ 31
+0
+  0
+MTEXT
+  5
+A137
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+311.462
+ 20
+46.902
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Calefactor
+  0
+MTEXT
+  5
+A138
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+385.888
+ 20
+46.902
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+9
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+10,0
+  0
+LINE
+  5
+A139
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+37.38
+ 30
+0
+ 11
+388.357
+ 21
+37.38
+ 31
+0
+  0
+MTEXT
+  5
+A13A
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+311.462
+ 20
+39.849
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+Secadora
+  0
+MTEXT
+  5
+A13B
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+385.888
+ 20
+39.849
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+9
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+6,0
+  0
+LINE
+  5
+A13C
+330
+17
+100
+AcDbEntity
+  8
+CUADRO_TRAMOS
+100
+AcDbLine
+ 10
+308.64
+ 20
+18.69
+ 30
+0
+ 11
+388.357
+ 21
+18.69
+ 31
+0
+  0
+MTEXT
+  5
+A13D
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+311.462
+ 20
+12.695
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+TOTAL
+  0
+MTEXT
+  5
+A13E
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbMText
+ 10
+385.888
+ 20
+12.695
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+9
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+50,0 kW
+  0
+LINE
+  5
+A13F
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbLine
+ 10
+388.357
+ 20
+90.277
+ 30
+0
+ 11
+504.406
+ 21
+90.277
+ 31
+0
+  0
+LINE
+  5
+A140
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbLine
+ 10
+504.406
+ 20
+90.277
+ 30
+0
+ 11
+504.406
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A141
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbLine
+ 10
+504.406
+ 20
+9.521
+ 30
+0
+ 11
+388.357
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A142
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbLine
+ 10
+388.357
+ 20
+9.521
+ 30
+0
+ 11
+388.357
+ 21
+90.277
+ 31
+0
+  0
+MTEXT
+  5
+A143
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+446.382
+ 20
+78.64
+ 30
+0
+ 40
+5.395
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+INSTALACIÓN INTERIOR DE GLP
+  0
+MTEXT
+  5
+A144
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+446.382
+ 20
+70.176
+ 30
+0
+ 40
+4.443
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+INSTALACIÓN DEMOSTRATIVA
+  0
+MTEXT
+  5
+A145
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+446.382
+ 20
+62.771
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+UBICACIÓN NO INFORMADA
+  0
+MTEXT
+  5
+A146
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+391.179
+ 20
+53.955
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+CÓDIGO: GP-ISO-001
+  0
+MTEXT
+  5
+A147
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+502.29
+ 20
+53.955
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+9
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+A2 / S/E
+  0
+LINE
+  5
+A148
+330
+17
+100
+AcDbEntity
+  8
+POTENCIA
+100
+AcDbLine
+ 10
+388.357
+ 20
+51.134
+ 30
+0
+ 11
+504.406
+ 21
+51.134
+ 31
+0
+  0
+LINE
+  5
+A149
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbLine
+ 10
+446.382
+ 20
+51.134
+ 30
+0
+ 11
+446.382
+ 21
+9.521
+ 31
+0
+  0
+MTEXT
+  5
+A14A
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+417.387
+ 20
+44.786
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+PROPIETARIO
+  0
+MTEXT
+  5
+A14B
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+475.412
+ 20
+44.786
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+INSTALADOR
+  0
+MTEXT
+  5
+A14C
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+417.387
+ 20
+34.559
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+SIN INFORMAR
+  0
+MTEXT
+  5
+A14D
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+475.412
+ 20
+34.559
+ 30
+0
+ 40
+3.491
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+SIN INFORMAR
+  0
+MTEXT
+  5
+A14E
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+475.412
+ 20
+27.859
+ 30
+0
+ 40
+2.856
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+REGISTRO SIN INFORMAR
+  0
+LINE
+  5
+A14F
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbLine
+ 10
+398.234
+ 20
+16.927
+ 30
+0
+ 11
+436.858
+ 21
+16.927
+ 31
+0
+  0
+LINE
+  5
+A150
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbLine
+ 10
+456.258
+ 20
+16.927
+ 30
+0
+ 11
+494.53
+ 21
+16.927
+ 31
+0
+  0
+MTEXT
+  5
+A151
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+417.387
+ 20
+12.343
+ 30
+0
+ 40
+2.856
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+FIRMA
+  0
+MTEXT
+  5
+A152
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+475.412
+ 20
+12.343
+ 30
+0
+ 40
+2.856
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+FIRMA
+  0
+LINE
+  5
+A153
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+504.406
+ 20
+90.277
+ 30
+0
+ 11
+580.949
+ 21
+90.277
+ 31
+0
+  0
+LINE
+  5
+A154
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+580.949
+ 20
+90.277
+ 30
+0
+ 11
+580.949
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A155
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+580.949
+ 20
+9.521
+ 30
+0
+ 11
+504.406
+ 21
+9.521
+ 31
+0
+  0
+LINE
+  5
+A156
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+504.406
+ 20
+9.521
+ 30
+0
+ 11
+504.406
+ 21
+90.277
+ 31
+0
+  0
+MTEXT
+  5
+A157
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbMText
+ 10
+507.581
+ 20
+83.929
+ 30
+0
+ 40
+3.809
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+UBICACIÓN
+  0
+LINE
+  5
+A158
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+507.581
+ 20
+80.756
+ 30
+0
+ 11
+577.774
+ 21
+80.756
+ 31
+0
+  0
+LINE
+  5
+A159
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+577.774
+ 20
+80.756
+ 30
+0
+ 11
+577.774
+ 21
+28.917
+ 31
+0
+  0
+LINE
+  5
+A15A
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+577.774
+ 20
+28.917
+ 30
+0
+ 11
+507.581
+ 21
+28.917
+ 31
+0
+  0
+LINE
+  5
+A15B
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+507.581
+ 20
+28.917
+ 30
+0
+ 11
+507.581
+ 21
+80.756
+ 31
+0
+  0
+MTEXT
+  5
+A15C
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbMText
+ 10
+542.678
+ 20
+58.892
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+CROQUIS NO
+  0
+MTEXT
+  5
+A15D
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbMText
+ 10
+542.678
+ 20
+52.191
+ 30
+0
+ 40
+4.126
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+INCORPORADO
+  0
+MTEXT
+  5
+A15E
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbMText
+ 10
+542.678
+ 20
+45.844
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+(sin georreferenciación)
+  0
+LINE
+  5
+A15F
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+570.72
+ 20
+69.471
+ 30
+0
+ 11
+570.72
+ 21
+79.345
+ 31
+0
+  0
+LINE
+  5
+A160
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+565.781
+ 20
+74.408
+ 30
+0
+ 11
+575.658
+ 21
+74.408
+ 31
+0
+  0
+MTEXT
+  5
+A161
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbMText
+ 10
+570.72
+ 20
+81.461
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+8
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+N
+  0
+LINE
+  5
+A162
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbLine
+ 10
+504.406
+ 20
+26.096
+ 30
+0
+ 11
+580.949
+ 21
+26.096
+ 31
+0
+  0
+MTEXT
+  5
+A163
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbMText
+ 10
+507.228
+ 20
+21.159
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+REFERENCIA:
+  0
+MTEXT
+  5
+A164
+330
+17
+100
+AcDbEntity
+  8
+UBICACION
+100
+AcDbMText
+ 10
+507.228
+ 20
+14.106
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+UBICACIÓN PENDIENTE
+  0
+MTEXT
+  5
+A165
+330
+17
+100
+AcDbEntity
+  8
+ROTULOS_TRAMOS
+100
+AcDbMText
+ 10
+328.04
+ 20
+96.977
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+7
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+DOCUMENTO DEMOSTRATIVO · NO APTO PARA TRAMITACIÓN SEC
+  0
+MTEXT
+  5
+A166
+330
+17
+100
+AcDbEntity
+  8
+CAJETIN
+100
+AcDbMText
+ 10
+501.584
+ 20
+58.186
+ 30
+0
+ 40
+3.174
+ 41
+300
+ 71
+9
+ 72
+1
+  7
+GASPLAN
+ 50
+0
+  1
+22-10-2026
+  0
+ENDSEC
+  0
+SECTION
+  2
+OBJECTS
+  0
+DICTIONARY
+  5
+A
+330
+0
+100
+AcDbDictionary
+281
+1
+  3
+ACAD_COLOR
+350
+B
+  3
+ACAD_GROUP
+350
+C
+  3
+ACAD_LAYOUT
+350
+D
+  3
+ACAD_MATERIAL
+350
+E
+  3
+ACAD_MLEADERSTYLE
+350
+F
+  3
+ACAD_MLINESTYLE
+350
+10
+  3
+ACAD_PLOTSETTINGS
+350
+11
+  3
+ACAD_PLOTSTYLENAME
+350
+12
+  3
+ACAD_SCALELIST
+350
+14
+  3
+ACAD_TABLESTYLE
+350
+15
+  3
+ACAD_VISUALSTYLE
+350
+16
+  3
+EZDXF_META
+350
+2D
+  0
+DICTIONARY
+  5
+B
+330
+A
+100
+AcDbDictionary
+281
+1
+  0
+DICTIONARY
+  5
+C
+330
+A
+100
+AcDbDictionary
+281
+1
+  0
+DICTIONARY
+  5
+D
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+Model
+350
+1A
+  3
+Layout1
+350
+1E
+  0
+DICTIONARY
+  5
+E
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+ByBlock
+350
+1F
+  3
+ByLayer
+350
+20
+  3
+Global
+350
+21
+  0
+DICTIONARY
+  5
+F
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+Standard
+350
+2C
+  0
+DICTIONARY
+  5
+10
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+Standard
+350
+22
+  0
+DICTIONARY
+  5
+11
+330
+A
+100
+AcDbDictionary
+281
+1
+  0
+ACDBDICTIONARYWDFLT
+  5
+12
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+Normal
+350
+13
+100
+AcDbDictionaryWithDefault
+340
+13
+  0
+ACDBPLACEHOLDER
+  5
+13
+330
+12
+  0
+DICTIONARY
+  5
+14
+330
+A
+100
+AcDbDictionary
+281
+1
+  0
+DICTIONARY
+  5
+15
+330
+A
+100
+AcDbDictionary
+281
+1
+  0
+DICTIONARY
+  5
+16
+330
+A
+100
+AcDbDictionary
+281
+1
+  0
+LAYOUT
+  5
+1A
+330
+D
+100
+AcDbPlotSettings
+  1
+
+  4
+A3
+  6
+
+ 40
+7.5
+ 41
+20.0
+ 42
+7.5
+ 43
+20.0
+ 44
+420.0
+ 45
+297.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+0.0
+140
+0.0
+141
+0.0
+142
+1.0
+143
+1.0
+ 70
+1024
+ 72
+1
+ 73
+0
+ 74
+5
+  7
+
+ 75
+16
+ 76
+0
+ 77
+2
+ 78
+300
+147
+1.0
+148
+0.0
+149
+0.0
+100
+AcDbLayout
+  1
+Model
+ 70
+1
+ 71
+0
+ 10
+0.0
+ 20
+0.0
+ 11
+420.0
+ 21
+297.0
+ 12
+0.0
+ 22
+0.0
+ 32
+0.0
+ 14
+1e+20
+ 24
+1e+20
+ 34
+1e+20
+ 15
+-1e+20
+ 25
+-1e+20
+ 35
+-1e+20
+146
+0.0
+ 13
+0.0
+ 23
+0.0
+ 33
+0.0
+ 16
+1.0
+ 26
+0.0
+ 36
+0.0
+ 17
+0.0
+ 27
+1.0
+ 37
+0.0
+ 76
+1
+330
+17
+  0
+LAYOUT
+  5
+1E
+330
+D
+100
+AcDbPlotSettings
+  1
+
+  4
+A3
+  6
+
+ 40
+7.5
+ 41
+20.0
+ 42
+7.5
+ 43
+20.0
+ 44
+420.0
+ 45
+297.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+0.0
+140
+0.0
+141
+0.0
+142
+1.0
+143
+1.0
+ 70
+0
+ 72
+1
+ 73
+0
+ 74
+5
+  7
+
+ 75
+16
+ 76
+0
+ 77
+2
+ 78
+300
+147
+1.0
+148
+0.0
+149
+0.0
+100
+AcDbLayout
+  1
+Layout1
+ 70
+1
+ 71
+1
+ 10
+0.0
+ 20
+0.0
+ 11
+420.0
+ 21
+297.0
+ 12
+0.0
+ 22
+0.0
+ 32
+0.0
+ 14
+1e+20
+ 24
+1e+20
+ 34
+1e+20
+ 15
+-1e+20
+ 25
+-1e+20
+ 35
+-1e+20
+146
+0.0
+ 13
+0.0
+ 23
+0.0
+ 33
+0.0
+ 16
+1.0
+ 26
+0.0
+ 36
+0.0
+ 17
+0.0
+ 27
+1.0
+ 37
+0.0
+ 76
+1
+330
+1B
+  0
+MATERIAL
+  5
+1F
+102
+{ACAD_REACTORS
+330
+E
+102
+}
+330
+E
+100
+AcDbMaterial
+  1
+ByBlock
+  2
+
+ 70
+0
+ 40
+1.0
+ 71
+1
+ 41
+1.0
+ 91
+-1023410177
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 44
+0.5
+ 73
+0
+ 45
+1.0
+ 46
+1.0
+ 77
+1
+  4
+
+ 78
+1
+ 79
+1
+170
+1
+ 48
+1.0
+171
+1
+  6
+
+172
+1
+173
+1
+174
+1
+140
+1.0
+141
+1.0
+175
+1
+  7
+
+176
+1
+177
+1
+178
+1
+143
+1.0
+179
+1
+  8
+
+270
+1
+271
+1
+272
+1
+145
+1.0
+146
+1.0
+273
+1
+  9
+
+274
+1
+275
+1
+276
+1
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 94
+63
+  0
+MATERIAL
+  5
+20
+102
+{ACAD_REACTORS
+330
+E
+102
+}
+330
+E
+100
+AcDbMaterial
+  1
+ByLayer
+  2
+
+ 70
+0
+ 40
+1.0
+ 71
+1
+ 41
+1.0
+ 91
+-1023410177
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 44
+0.5
+ 73
+0
+ 45
+1.0
+ 46
+1.0
+ 77
+1
+  4
+
+ 78
+1
+ 79
+1
+170
+1
+ 48
+1.0
+171
+1
+  6
+
+172
+1
+173
+1
+174
+1
+140
+1.0
+141
+1.0
+175
+1
+  7
+
+176
+1
+177
+1
+178
+1
+143
+1.0
+179
+1
+  8
+
+270
+1
+271
+1
+272
+1
+145
+1.0
+146
+1.0
+273
+1
+  9
+
+274
+1
+275
+1
+276
+1
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 94
+63
+  0
+MATERIAL
+  5
+21
+102
+{ACAD_REACTORS
+330
+E
+102
+}
+330
+E
+100
+AcDbMaterial
+  1
+Global
+  2
+
+ 70
+0
+ 40
+1.0
+ 71
+1
+ 41
+1.0
+ 91
+-1023410177
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 44
+0.5
+ 73
+0
+ 45
+1.0
+ 46
+1.0
+ 77
+1
+  4
+
+ 78
+1
+ 79
+1
+170
+1
+ 48
+1.0
+171
+1
+  6
+
+172
+1
+173
+1
+174
+1
+140
+1.0
+141
+1.0
+175
+1
+  7
+
+176
+1
+177
+1
+178
+1
+143
+1.0
+179
+1
+  8
+
+270
+1
+271
+1
+272
+1
+145
+1.0
+146
+1.0
+273
+1
+  9
+
+274
+1
+275
+1
+276
+1
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 94
+63
+  0
+MLINESTYLE
+  5
+22
+102
+{ACAD_REACTORS
+330
+10
+102
+}
+330
+10
+100
+AcDbMlineStyle
+  2
+Standard
+ 70
+0
+  3
+
+ 62
+256
+ 51
+90.0
+ 52
+90.0
+ 71
+2
+ 49
+0.5
+ 62
+256
+  6
+BYLAYER
+ 49
+-0.5
+ 62
+256
+  6
+BYLAYER
+  0
+MLEADERSTYLE
+  5
+2C
+102
+{ACAD_REACTORS
+330
+F
+102
+}
+330
+F
+100
+AcDbMLeaderStyle
+179
+2
+170
+2
+171
+1
+172
+0
+ 90
+2
+ 40
+0.0
+ 41
+0.0
+173
+1
+ 91
+-1056964608
+ 92
+-2
+290
+1
+ 42
+2.0
+291
+1
+ 43
+8.0
+  3
+Standard
+ 44
+4.0
+300
+
+342
+29
+174
+1
+175
+1
+176
+0
+178
+1
+ 93
+-1056964608
+ 45
+4.0
+292
+0
+297
+0
+ 46
+4.0
+ 94
+-1056964608
+ 47
+1.0
+ 49
+1.0
+140
+1.0
+294
+1
+141
+0.0
+177
+0
+142
+1.0
+295
+0
+296
+0
+143
+3.75
+271
+0
+272
+9
+273
+9
+  0
+DICTIONARY
+  5
+2D
+330
+A
+100
+AcDbDictionary
+280
+1
+281
+1
+  3
+CREATED_BY_EZDXF
+350
+2E
+  3
+WRITTEN_BY_EZDXF
+350
+42
+  0
+DICTIONARYVAR
+  5
+2E
+330
+2D
+100
+DictionaryVariables
+280
+0
+  1
+1.4.4 @ 2026-10-22T21:37:49.982914+00:00
+  0
+DICTIONARYVAR
+  5
+42
+330
+2D
+100
+DictionaryVariables
+280
+0
+  1
+1.4.4 @ 2026-10-22T21:37:49.984583+00:00
+  0
+ENDSEC
+  0
+EOF

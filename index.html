@@ -98,7 +98,7 @@
               <button class="btn btn-small" id="toggleViewerExpand" type="button" aria-pressed="false" title="Expandir visor a pantalla completa">Expandir</button>
             </div>
           </div>
-          <div class="viewer"><canvas id="scene" aria-label="Modelo tridimensional interactivo de tuberías" aria-describedby="viewerHelp"></canvas><div class="viewer-labels" id="sceneLabels" aria-hidden="true"></div><div class="viewer-tools"><button class="view-btn" id="zoomIn" aria-label="Acercar" title="Acercar">+</button><button class="view-btn" id="zoomOut" aria-label="Alejar" title="Alejar">−</button></div></div>
+          <div class="viewer"><canvas id="scene" aria-label="Modelo tridimensional interactivo de tuberías" aria-describedby="viewerHelp"></canvas><div class="viewer-labels" id="sceneLabels" aria-hidden="true"></div><div class="appliance-rotate-bar hide" id="applianceRotateBar" role="region" aria-label="Orientación del artefacto"></div><div class="viewer-tools"><button class="view-btn" id="zoomIn" aria-label="Acercar" title="Acercar">+</button><button class="view-btn" id="zoomOut" aria-label="Alejar" title="Alejar">−</button></div></div>
           <div class="viewer-footer">
             <div class="legend"><strong>Caída frente al límite</strong><span><i class="dot yellow"></i>Menos del 65 %</span><span><i class="dot orange"></i>65–100 %</span><span><i class="dot red"></i>Más del 100 %</span></div>
             <div class="legend floor-legend"><span><i class="floor-swatch"></i>Piso · cota 0 m</span><span><i class="below-floor-swatch"></i>Cañería bajo el piso</span></div>
@@ -204,23 +204,23 @@
   </div>
 </div>
 <div id="toast" class="toast" role="status"></div>
-<script src="./src/model/fitting-catalog.js"></script>
-<script src="./src/model/network.js"></script>
-<script src="./src/model/source-assembly.js"></script>
-<script src="./src/model/fittings.js"></script>
-<script src="./src/model/project.js"></script>
-<script src="./src/model/draft.js"></script>
-<script src="./src/model/history.js"></script>
-<script src="./src/engineering/pipe-catalog.js"></script>
-<script src="./src/engineering/hydraulics.js"></script>
+<script src="./src/model/fitting-catalog.cjs"></script>
+<script src="./src/model/network.cjs"></script>
+<script src="./src/model/source-assembly.cjs"></script>
+<script src="./src/model/fittings.cjs"></script>
+<script src="./src/model/project.cjs"></script>
+<script src="./src/model/draft.cjs"></script>
+<script src="./src/model/history.cjs"></script>
+<script src="./src/engineering/pipe-catalog.cjs"></script>
+<script src="./src/engineering/hydraulics.cjs"></script>
 <script src="./src/assets/regulador-45kg-data.js"></script>
 <script src="./src/vendor/three.min.js"></script>
-<script src="./src/view/regulator-model.js"></script>
-<script src="./src/view/scene.js"></script>
-<script src="./src/view/scene-three.js"></script>
-<script src="./src/export/sheet-svg.js"></script>
-<script src="./src/export/cad-dxf.js"></script>
-<script src="./src/export/pdf.js"></script>
+<script src="./src/view/regulator-model.cjs"></script>
+<script src="./src/view/scene.cjs"></script>
+<script src="./src/view/scene-three.cjs"></script>
+<script src="./src/export/sheet-svg.cjs"></script>
+<script src="./src/export/cad-dxf.cjs"></script>
+<script src="./src/export/pdf.cjs"></script>
 <script src="./src/app.js"></script>
 </body>
 </html>

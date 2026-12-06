@@ -36,6 +36,7 @@
     getSelectedSubsegment = () => null,
     getPage,
     onSelect,
+    onBackgroundClick = () => {},
     pressureStatus = () => 'yellow',
     applianceName,
     diaLabel,
@@ -470,7 +471,7 @@
     labelAnchors.push({ el, pos: new THREE.Vector3(...worldPosArr), dx: opts.dx || 0, dy: opts.dy || 0 });
   }
 
-  function registerHitSegment(parent, aArr, bArr, hitRadius, pickId, subsegmentId = null) {
+  function registerHitSegment(parent, aArr, bArr, hitRadius, pickId, subsegmentId = null, kind = null) {
     const a = new THREE.Vector3(...aArr);
     const b = new THREE.Vector3(...bArr);
     const delta = b.clone().sub(a);
@@ -479,9 +480,18 @@
     const hit = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(hitRadius, hitRadius, len, 8)), MAT.hitInvisible);
     hit.position.copy(a).lerp(b, 0.5);
     alignToDirection(hit, delta);
-    hit.userData = { id: pickId, subsegmentId };
+    hit.userData = { id: pickId, subsegmentId, kind };
     parent.add(hit);
     pickables.push(hit);
+  }
+
+  function registerHitBox(parent, sizeArr, posArr, pickId, kind = 'appliance') {
+    const hit = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(...sizeArr)), MAT.hitInvisible);
+    hit.position.set(...posArr);
+    hit.userData = { id: pickId, subsegmentId: null, kind };
+    parent.add(hit);
+    pickables.push(hit);
+    return hit;
   }
 
   function registerHitSphere(parent, posArr, radius, pickId, subsegmentId = null) {
@@ -783,14 +793,465 @@
     if (isSelected) addSphereJoint(worldGroup, endArr, radius * 1.25, aboveMat);
   }
 
+  const CALEFON_SCALE = 0.195;
+  const calefonShared = (() => {
+    const hasDoc = typeof document !== 'undefined' && typeof document.createElement === 'function';
+    const makeCanvas = (w, h) => {
+      if (!hasDoc) return null;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    };
+
+    let galvTex = null;
+    if (hasDoc) {
+      const c = makeCanvas(512, 512);
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#b8c2cc';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 420; i++) {
+          const rx = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
+          const ry = ((Math.sin(i * 78.233) * 43758.5453) % 1 + 1) % 1;
+          const rw = 8 + (i % 7) * 5;
+          const rh = 6 + (i % 5) * 4;
+          const shade = 165 + (i % 55);
+          ctx.fillStyle = `rgba(${shade}, ${shade + 4}, ${shade + 10}, 0.25)`;
+          ctx.fillRect(rx * 512, ry * 512, rw, rh);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        for (let y = 0; y < 512; y += 3) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(512, y);
+          ctx.stroke();
+        }
+        galvTex = new THREE.CanvasTexture(c);
+        galvTex.wrapS = THREE.RepeatWrapping;
+        galvTex.wrapT = THREE.RepeatWrapping;
+        galvTex.repeat.set(2, 2);
+        galvTex.encoding = THREE.sRGBEncoding;
+      }
+    }
+
+    let hoseTex = null;
+    if (hasDoc) {
+      const c = makeCanvas(128, 128);
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(0, 0, 128, 128);
+        ctx.lineWidth = 4;
+        for (let i = -128; i < 256; i += 12) {
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 128, 128);
+          ctx.stroke();
+          ctx.strokeStyle = '#475569';
+          ctx.beginPath();
+          ctx.moveTo(i + 6, 0);
+          ctx.lineTo(i + 6 - 128, 128);
+          ctx.stroke();
+        }
+        hoseTex = new THREE.CanvasTexture(c);
+        hoseTex.wrapS = THREE.RepeatWrapping;
+        hoseTex.wrapT = THREE.RepeatWrapping;
+        hoseTex.repeat.set(2, 10);
+        hoseTex.encoding = THREE.sRGBEncoding;
+      }
+    }
+
+    let frontGraphicTex = null;
+    if (hasDoc) {
+      const c = makeCanvas(512, 1024);
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, 512, 1024);
+        const drawDialArc = (cx, cy, colorA, colorB, label) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          for (let i = 0; i <= 10; i++) {
+            const ang = Math.PI * 0.75 + (i / 10) * Math.PI * 1.5;
+            const r1 = 62, r2 = i % 5 === 0 ? 74 : 69;
+            ctx.strokeStyle = i < 5 ? colorA : colorB;
+            ctx.lineWidth = i % 5 === 0 ? 3.5 : 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+            ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, 0, 96);
+          ctx.restore();
+        };
+        drawDialArc(150, 770, '#38bdf8', '#0284c7', 'CAUDAL AGUA');
+        drawDialArc(362, 770, '#fb923c', '#dc2626', 'POTENCIA LLAMA');
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.fillRect(36, 898, 92, 78);
+        ctx.strokeRect(36, 898, 92, 78);
+        ['#16a34a', '#22c55e', '#84cc16', '#eab308', '#f97316'].forEach((col, i) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(44, 908 + i * 12, 34 + i * 9, 8);
+        });
+        ctx.fillStyle = '#16a34a';
+        ctx.font = '700 20px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('A', 120, 928);
+        frontGraphicTex = new THREE.CanvasTexture(c);
+        frontGraphicTex.encoding = THREE.sRGBEncoding;
+      }
+    }
+
+    let ledTexture = null;
+    if (hasDoc) {
+      const c = makeCanvas(256, 128);
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#070a12';
+        ctx.fillRect(0, 0, 256, 128);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(4, 4, 248, 120);
+        ctx.fillStyle = '#ff3b30';
+        ctx.font = '700 72px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('42°C', 132, 68);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(28, 34, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ledTexture = new THREE.CanvasTexture(c);
+        ledTexture.encoding = THREE.sRGBEncoding;
+      }
+    }
+
+    const mats = {
+      whiteEnamel: new THREE.MeshPhysicalMaterial({ color: 0xf7f9fc, roughness: 0.16, metalness: 0.12, clearcoat: 0.65, envMapIntensity: 1.15 }),
+      whiteTrim: new THREE.MeshStandardMaterial({ color: 0xe8edf5, roughness: 0.28, metalness: 0.14 }),
+      darkChassis: new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.55, metalness: 0.45 }),
+      galvanized: new THREE.MeshStandardMaterial({ color: 0xd0d8e0, map: galvTex, roughness: 0.32, metalness: 0.86, envMapIntensity: 1.35 }),
+      chrome: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.12, metalness: 0.94, envMapIntensity: 1.5 }),
+      brass: new THREE.MeshStandardMaterial({ color: 0xd4a442, roughness: 0.28, metalness: 0.85, envMapIntensity: 1.3 }),
+      braided: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, map: hoseTex, roughness: 0.42, metalness: 0.72 }),
+      gasYellow: new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.30, metalness: 0.18 }),
+      bluePlastic: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.32, metalness: 0.1 }),
+      redPlastic: new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.32, metalness: 0.1 }),
+      knob: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.22, metalness: 0.15 }),
+      visorGlass: new THREE.MeshStandardMaterial({ color: 0x0b1220, emissive: 0x0284c7, emissiveIntensity: 1.25, roughness: 0.12, metalness: 0.3 }),
+      ledScreen: new THREE.MeshBasicMaterial(ledTexture ? { map: ledTexture } : { color: 0x101826 }),
+      decal: frontGraphicTex ? new THREE.MeshBasicMaterial({ map: frontGraphicTex, transparent: true, opacity: 0.96, depthWrite: false }) : null,
+      accentBlue: new THREE.MeshBasicMaterial({ color: 0x0284c7 }),
+      accentRed: new THREE.MeshBasicMaterial({ color: 0xdc2626 }),
+      boreDark: new THREE.MeshBasicMaterial({ color: 0x090d16 })
+    };
+
+    const roundedRectShape = (w, h, r) => {
+      const s = new THREE.Shape();
+      const x = -w / 2, y = -h / 2;
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r);
+      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h);
+      s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r);
+      s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    };
+
+    // Carcasa ~0.40 m ancho × 0.65 m alto × 0.19 m fondo al escalar por CALEFON_SCALE (0.195)
+    const shellGeom = new THREE.ExtrudeGeometry(roundedRectShape(1.88, 3.20, 0.16), {
+      depth: 0.80,
+      bevelEnabled: true,
+      bevelThickness: 0.085,
+      bevelSize: 0.07,
+      bevelSegments: 4
+    });
+    shellGeom.translate(0, 0.45, -0.54);
+
+    const makePipeCurve = (xTop, xWall, yDrop) => new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(xTop, -0.10, 0),
+        new THREE.Vector3(xTop, -yDrop * 0.65, -0.06),
+        new THREE.Vector3(xWall, -yDrop, -0.24),
+        new THREE.Vector3(xWall, -yDrop, -0.50)
+      ]),
+      24,
+      0.044,
+      10,
+      false
+    );
+
+    const geos = {
+      backPlate: new THREE.BoxGeometry(1.76, 3.05, 0.10),
+      shell: shellGeom,
+      decalPlane: new THREE.PlaneGeometry(1.74, 3.06),
+      visorBezel: new THREE.TorusGeometry(0.14, 0.022, 10, 24),
+      visorGlass: new THREE.CircleGeometry(0.13, 24),
+      ledBezel: new THREE.BoxGeometry(0.64, 0.34, 0.04),
+      ledPlane: new THREE.PlaneGeometry(0.56, 0.27),
+      knobBaseRing: new THREE.CylinderGeometry(0.165, 0.175, 0.04, 24),
+      knobDial: new THREE.CylinderGeometry(0.145, 0.155, 0.12, 24),
+      knobGrip: new THREE.BoxGeometry(0.055, 0.26, 0.09),
+      knobPointer: new THREE.BoxGeometry(0.03, 0.09, 0.02),
+      collarRing: new THREE.CylinderGeometry(0.35, 0.39, 0.16, 28),
+      clamp: new THREE.TorusGeometry(0.34, 0.022, 8, 28),
+      verticalDuct: new THREE.CylinderGeometry(0.32, 0.325, 1.35, 28),
+      seam: new THREE.TorusGeometry(0.326, 0.014, 8, 28),
+      upperPipe: new THREE.CylinderGeometry(0.32, 0.32, 1.35, 28),
+      topRim: new THREE.TorusGeometry(0.32, 0.016, 8, 28),
+      boreDisc: new THREE.CircleGeometry(0.305, 24),
+      battBox: new THREE.BoxGeometry(0.38, 0.24, 0.26),
+      waterNipple: new THREE.CylinderGeometry(0.065, 0.065, 0.18, 12),
+      waterNut: new THREE.CylinderGeometry(0.095, 0.095, 0.07, 6),
+      waterIdRing: new THREE.TorusGeometry(0.072, 0.018, 8, 16),
+      hotHose: makePipeCurve(-0.46, -0.52, 0.48),
+      coldHose: makePipeCurve(0.46, 0.52, 0.48),
+      wallNut: new THREE.CylinderGeometry(0.085, 0.085, 0.14, 12),
+      wallEsc: new THREE.CylinderGeometry(0.14, 0.15, 0.03, 18),
+      waterHandle: new THREE.BoxGeometry(0.16, 0.045, 0.04),
+      gasTopNut: new THREE.CylinderGeometry(0.135, 0.135, 0.08, 6),
+      gasRing: new THREE.TorusGeometry(0.106, 0.022, 8, 18),
+      gasStem: new THREE.CylinderGeometry(0.092, 0.092, 0.50, 18),
+      gasThread: new THREE.TorusGeometry(0.096, 0.010, 6, 16),
+      gasCouplingNut: new THREE.CylinderGeometry(0.125, 0.125, 0.075, 6),
+      gasBore: new THREE.CircleGeometry(0.056, 14)
+    };
+
+    const buildInner = () => {
+      const root = new THREE.Group();
+
+      const backPlate = new THREE.Mesh(geos.backPlate, mats.darkChassis);
+      backPlate.position.set(0, 0.45, -0.59);
+      backPlate.castShadow = true;
+      backPlate.receiveShadow = true;
+      root.add(backPlate);
+
+      const casing = new THREE.Mesh(geos.shell, mats.whiteEnamel);
+      casing.castShadow = true;
+      casing.receiveShadow = true;
+      root.add(casing);
+
+      if (mats.decal) {
+        const decalMesh = new THREE.Mesh(geos.decalPlane, mats.decal);
+        decalMesh.position.set(0, 0.45, 0.350);
+        root.add(decalMesh);
+      }
+
+      const visorBezel = new THREE.Mesh(geos.visorBezel, mats.chrome);
+      visorBezel.scale.set(1.35, 0.72, 1.0);
+      visorBezel.position.set(0, 0.12, 0.347);
+      root.add(visorBezel);
+
+      const visorGlass = new THREE.Mesh(geos.visorGlass, mats.visorGlass);
+      visorGlass.scale.set(1.32, 0.68, 1.0);
+      visorGlass.position.set(0, 0.12, 0.348);
+      root.add(visorGlass);
+
+      const ledBezel = new THREE.Mesh(geos.ledBezel, mats.darkChassis);
+      ledBezel.position.set(0, -0.34, 0.345);
+      root.add(ledBezel);
+
+      const ledScreen = new THREE.Mesh(geos.ledPlane, mats.ledScreen);
+      ledScreen.position.set(0, -0.34, 0.368);
+      root.add(ledScreen);
+
+      const addKnob = (xPos, accentMat, rotZ) => {
+        const kGrp = new THREE.Group();
+        kGrp.position.set(xPos, -0.82, 0.350);
+        kGrp.rotation.z = rotZ;
+
+        const baseRing = new THREE.Mesh(geos.knobBaseRing, mats.chrome);
+        baseRing.rotation.x = Math.PI / 2;
+        kGrp.add(baseRing);
+
+        const dial = new THREE.Mesh(geos.knobDial, mats.knob);
+        dial.rotation.x = Math.PI / 2;
+        dial.position.z = 0.06;
+        dial.castShadow = true;
+        kGrp.add(dial);
+
+        const grip = new THREE.Mesh(geos.knobGrip, mats.whiteTrim);
+        grip.position.z = 0.12;
+        kGrp.add(grip);
+
+        const pointer = new THREE.Mesh(geos.knobPointer, accentMat);
+        pointer.position.set(0, 0.08, 0.168);
+        kGrp.add(pointer);
+
+        root.add(kGrp);
+      };
+      addKnob(-0.37, mats.accentBlue, -0.21);
+      addKnob(0.37, mats.accentRed, -0.63);
+
+      // Cañón de evacuación recto superior
+      const flueRoot = new THREE.Group();
+      flueRoot.position.set(0, 2.12, -0.14);
+      root.add(flueRoot);
+
+      const collarRing = new THREE.Mesh(geos.collarRing, mats.galvanized);
+      collarRing.position.y = 0.08;
+      collarRing.castShadow = true;
+      flueRoot.add(collarRing);
+
+      const clamp1 = new THREE.Mesh(geos.clamp, mats.chrome);
+      clamp1.rotation.x = Math.PI / 2;
+      clamp1.position.y = 0.18;
+      flueRoot.add(clamp1);
+
+      const verticalDuct = new THREE.Mesh(geos.verticalDuct, mats.galvanized);
+      verticalDuct.position.y = 0.82;
+      verticalDuct.castShadow = true;
+      verticalDuct.receiveShadow = true;
+      flueRoot.add(verticalDuct);
+
+      const seam1 = new THREE.Mesh(geos.seam, mats.galvanized);
+      seam1.rotation.x = Math.PI / 2;
+      seam1.position.y = 1.46;
+      flueRoot.add(seam1);
+
+      const upperPipe = new THREE.Mesh(geos.upperPipe, mats.galvanized);
+      upperPipe.position.y = 2.15;
+      upperPipe.castShadow = true;
+      upperPipe.receiveShadow = true;
+      flueRoot.add(upperPipe);
+
+      const topRim = new THREE.Mesh(geos.topRim, mats.galvanized);
+      topRim.rotation.x = Math.PI / 2;
+      topRim.position.y = 2.82;
+      flueRoot.add(topRim);
+
+      const boreDisc = new THREE.Mesh(geos.boreDisc, mats.boreDark);
+      boreDisc.rotation.x = -Math.PI / 2;
+      boreDisc.position.y = 2.815;
+      flueRoot.add(boreDisc);
+
+      // Conexiones inferiores (agua caliente, vástago central de gas, agua fría)
+      const pipesGroup = new THREE.Group();
+      pipesGroup.position.set(0, -1.24, -0.14);
+      root.add(pipesGroup);
+
+      const battBox = new THREE.Mesh(geos.battBox, mats.darkChassis);
+      battBox.position.set(-0.62, 0.04, 0.10);
+      pipesGroup.add(battBox);
+
+      const addWaterConnection = (xTop, xWall, hoseGeo, colorMat) => {
+        const yDrop = 0.48;
+        const nipple = new THREE.Mesh(geos.waterNipple, mats.brass);
+        nipple.position.set(xTop, 0, 0);
+        pipesGroup.add(nipple);
+
+        const nut = new THREE.Mesh(geos.waterNut, mats.brass);
+        nut.position.set(xTop, -0.09, 0);
+        pipesGroup.add(nut);
+
+        const idRing = new THREE.Mesh(geos.waterIdRing, colorMat);
+        idRing.rotation.x = Math.PI / 2;
+        idRing.position.set(xTop, -0.03, 0);
+        pipesGroup.add(idRing);
+
+        const hose = new THREE.Mesh(hoseGeo, mats.braided);
+        hose.castShadow = true;
+        pipesGroup.add(hose);
+
+        const wallNut = new THREE.Mesh(geos.wallNut, mats.chrome);
+        wallNut.rotation.x = Math.PI / 2;
+        wallNut.position.set(xWall, -yDrop, -0.44);
+        pipesGroup.add(wallNut);
+
+        const esc = new THREE.Mesh(geos.wallEsc, mats.chrome);
+        esc.rotation.x = Math.PI / 2;
+        esc.position.set(xWall, -yDrop, -0.51);
+        pipesGroup.add(esc);
+
+        const handle = new THREE.Mesh(geos.waterHandle, colorMat);
+        handle.position.set(xWall + 0.05, -yDrop + 0.09, -0.42);
+        pipesGroup.add(handle);
+      };
+
+      addWaterConnection(-0.46, -0.52, geos.hotHose, mats.redPlastic);
+      addWaterConnection(0.46, 0.52, geos.coldHose, mats.bluePlastic);
+
+      // Vástago central amarillo/bronce de entrada de gas (su punta inferior coincide con y=-1.74, z=-0.14)
+      const gasGroup = new THREE.Group();
+      pipesGroup.add(gasGroup);
+
+      const topNut = new THREE.Mesh(geos.gasTopNut, mats.brass);
+      topNut.position.y = -0.02;
+      gasGroup.add(topNut);
+
+      const gasRing = new THREE.Mesh(geos.gasRing, mats.gasYellow);
+      gasRing.rotation.x = Math.PI / 2;
+      gasRing.position.y = -0.07;
+      gasGroup.add(gasRing);
+
+      const gasStem = new THREE.Mesh(geos.gasStem, mats.gasYellow);
+      gasStem.position.y = -0.25;
+      gasStem.castShadow = true;
+      gasGroup.add(gasStem);
+
+      for (let i = 0; i < 4; i++) {
+        const thr = new THREE.Mesh(geos.gasThread, mats.brass);
+        thr.rotation.x = Math.PI / 2;
+        thr.position.y = -0.47 + i * 0.026;
+        gasGroup.add(thr);
+      }
+
+      const couplingNut = new THREE.Mesh(geos.gasCouplingNut, mats.brass);
+      couplingNut.position.y = -0.465;
+      gasGroup.add(couplingNut);
+
+      const gasBore = new THREE.Mesh(geos.gasBore, mats.boreDark);
+      gasBore.rotation.x = Math.PI / 2;
+      gasBore.position.y = -0.502;
+      gasGroup.add(gasBore);
+
+      return root;
+    };
+
+    return { buildInner };
+  })();
+
   function addAppliance3D(s) {
     const at = s.end;
+    const type = s.deviceType || 'otro';
+    const isCalefon = type === 'calefon';
+    const isCaldera = type === 'caldera';
+    const rotRad = ((Number(s.deviceRotation) || 0) * Math.PI) / 180;
+    const title = s.device || applianceName(type);
+    const labelText = cw < 580 ? title : title + ' · ' + format(s.powerKw || 0, 1) + ' kW';
+
+    if (isCalefon) {
+      const g = new THREE.Group();
+      const inner = calefonShared.buildInner();
+      inner.scale.setScalar(CALEFON_SCALE);
+      inner.position.set(0, 1.74 * CALEFON_SCALE, 0.14 * CALEFON_SCALE);
+      g.add(inner);
+
+      registerHitBox(g, [0.46, 0.80, 0.28], [0, 0.39, 0], s.id, 'appliance');
+      registerHitBox(g, [0.18, 0.58, 0.18], [0, 1.04, 0], s.id, 'appliance');
+
+      g.position.set(...at);
+      g.rotation.y = rotRad;
+      worldGroup.add(g);
+
+      addSphereJoint(worldGroup, at, Math.max(0.020, (Number(s.diameter) / 1000) * 1.45), MAT.brass);
+      addTag(labelText, [at[0], at[1] + 0.90, at[2]], { variant: 'device', dy: -8 });
+      return;
+    }
+
     const dir = directions[s.dir] || [1, 0, 0];
     const offset = Math.abs(dir[0]) > 0.01 ? [0, 0, 1] : [1, 0, 0];
     const center = [at[0] + offset[0] * 0.9, at[1], at[2] + offset[2] * 0.9];
-    const type = s.deviceType || 'otro';
     const isCocina = type === 'cocina';
-    const isCalefon = type === 'calefon' || type === 'caldera';
     const isDryer = type === 'secadora';
     const isHeater = type === 'calefactor';
     const isBanoMaria = type === 'banomaria';
@@ -807,7 +1268,7 @@
     addSphereJoint(worldGroup, at, 0.022, MAT.chrome);
 
     const g = new THREE.Group();
-    const dims = isCocina ? [1.05, 0.78, 0.70] : isCalefon ? [0.68, 1.12, 0.36] : isBanoMaria ? [0.96, 0.86, 0.68] : isAnafre ? [0.76, 0.42, 0.76] : [0.86, 0.90, 0.64];
+    const dims = isCocina ? [1.05, 0.78, 0.70] : isCaldera ? [0.68, 1.12, 0.36] : isBanoMaria ? [0.96, 0.86, 0.68] : isAnafre ? [0.76, 0.42, 0.76] : [0.86, 0.90, 0.64];
     const [w, h, d] = dims;
 
     const addBox = (bw, bh, bd, mat, pos) => {
@@ -819,7 +1280,7 @@
       return m;
     };
 
-    const bodyMat = isCalefon ? MAT.whiteEnamel : isCocina ? MAT.whiteEnamel : isAnafre ? MAT.applianceWarm : MAT.applianceSteel;
+    const bodyMat = isCaldera ? MAT.whiteEnamel : isCocina ? MAT.whiteEnamel : isAnafre ? MAT.applianceWarm : MAT.applianceSteel;
     addBox(w, h, d, bodyMat, [0, 0, 0]);
 
     if (isCocina) {
@@ -838,7 +1299,7 @@
         knob.position.set(i * 0.15, h * 0.34, d / 2 + 0.014);
         g.add(knob);
       }
-    } else if (isCalefon) {
+    } else if (isCaldera) {
       const flue = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.085, 0.085, 0.42, 16)), MAT.chrome);
       flue.position.set(0, h / 2 + 0.21, 0);
       flue.castShadow = true;
@@ -868,13 +1329,13 @@
       g.add(burner);
     }
 
+    registerHitBox(g, [w + 0.16, h + 0.16, d + 0.16], [0, 0, 0], s.id, 'appliance');
     g.position.set(...center);
+    g.rotation.y = rotRad;
     worldGroup.add(g);
 
-    const title = s.device || applianceName(type);
-    const labelText = cw < 580 ? title : title + ' · ' + format(s.powerKw || 0, 1) + ' kW';
     addTag(labelText, [center[0], center[1] + h / 2 + 0.25, center[2]], { variant: 'device', dy: -8 });
-    registerHitSegment(worldGroup, at, center, 0.28, s.id);
+    registerHitSegment(worldGroup, at, center, 0.28, s.id, null, 'appliance');
   }
 
   function addEndAccessories(s, route) {
@@ -942,7 +1403,13 @@
       [floorAnchor[0], floor, floorAnchor[2]],
       ...assemblyPoints,
       ...Object.values(cache.points || {}),
-      ...Object.values(cache.byId || {}).flatMap(s => s.path || [])
+      ...Object.values(cache.byId || {}).flatMap(s => s.path || []),
+      ...(data.segments || [])
+        .filter(s => s.applianceConnected && s.deviceType === 'calefon' && cache.byId[s.id]?.end)
+        .map(s => {
+          const p = cache.byId[s.id].end;
+          return [p[0], p[1] + 1.32, p[2]];
+        })
     ];
     currentPoints = pts;
 
@@ -1349,7 +1816,8 @@
     const rect = canvas.getBoundingClientRect();
     if (pointers.size === 1 && !dragged && !multiTouchGesture) {
       const hit = pickAtScreen(e.clientX - rect.left, e.clientY - rect.top);
-      if (hit?.id) onSelect(hit.id, hit.subsegmentId || null);
+      if (hit?.id) onSelect(hit.id, hit.subsegmentId || null, hit.kind || null);
+      else onBackgroundClick();
     }
     pointers.delete(e.pointerId);
     if (pointers.size < 2) {
